@@ -15,6 +15,12 @@ export const DOMAIN_EVENTS = {
   PAYMENT_RECEIVED: 'payment.received',
   /** An invoice reached a `fees.reminderDays` offset unpaid (M7 sends it). */
   FEES_DUE_REMINDER: 'fees.due_reminder',
+  /**
+   * A collection (trip, event, activity) opened. Payload: `collectionId`,
+   * `title`, `amount`, `dueDate`, `optional`, `studentIds`. Families are told
+   * to pay (or to join, when optional).
+   */
+  COLLECTION_OPENED: 'collection.opened',
 } as const;
 
 export type DomainEventType =

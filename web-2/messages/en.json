@@ -425,7 +425,8 @@
       "substitutes": "Substitutes",
       "transport": "Transport",
       "library": "Library",
-      "payroll": "Payroll"
+      "payroll": "Payroll",
+      "events": "Events & trips"
     }
   },
   "shell": {
@@ -1215,6 +1216,24 @@
       "testHint": "Demo mode: no real money moves. Choose what the bank would say.",
       "testPay": "Pay (test)",
       "testFail": "Decline (test)"
+    },
+    "events": {
+      "title": "Events, trips and activities",
+      "hint": "Join to get the bill; then pay it above, online or at the school office.",
+      "payBy": "pay by {date}",
+      "join": "Join · {amount}",
+      "noThanks": "No, thanks",
+      "changedMind": "Not going after all",
+      "joined": "Joined",
+      "joinedHint": "The bill is now under Pay online.",
+      "declined": "Noted: not joining",
+      "failed": "That didn't work",
+      "states": {
+        "pending": "Waiting for you",
+        "declined": "Not joining",
+        "paid": "Paid",
+        "unpaid": "To pay"
+      }
     }
   },
   "ui": {
@@ -1838,6 +1857,94 @@
       "requested": "Concession for {name} sent for approval",
       "requestFailed": "The concession could not be sent",
       "cancel": "Cancel"
+    },
+    "events": {
+      "pageTitle": "Events, trips and activities",
+      "pageDescription": "Collect money for anything beyond the regular fee. Parents pay online or at the office; every payment gets a receipt.",
+      "new": "New",
+      "empty": "Nothing yet",
+      "emptyBody": "Create one for a picnic, a trip, an exam fee or a club. Parents are told and can pay online.",
+      "title": "Title",
+      "titlePlaceholder": "Class 5 picnic to Nainital",
+      "description": "Details for parents (optional)",
+      "status": "Status",
+      "amount": "Amount",
+      "amountPer": "Amount per student ({symbol})",
+      "dueDate": "Pay by",
+      "progress": "Paid",
+      "paidOf": "{paid} of {billed} paid",
+      "waiting": "{n} not answered",
+      "mode": "Who pays",
+      "modes": {
+        "required": "Everyone",
+        "optional": "Those who join"
+      },
+      "modeHints": {
+        "required": "Every student of the chosen classes is billed when you open it (exam fee, ID card).",
+        "optional": "Parents choose to join in the portal; joining bills the child (trip, picnic, club)."
+      },
+      "who": "Classes",
+      "statuses": {
+        "draft": "Draft",
+        "open": "Open",
+        "closed": "Closed",
+        "cancelled": "Cancelled"
+      },
+      "newTitle": "New event or activity",
+      "newHint": "Saved as a draft. Nothing is billed and nobody is told until you open it.",
+      "saveDraft": "Save draft",
+      "cancel": "Cancel",
+      "created": "Draft saved",
+      "failed": "That didn't work",
+      "back": "All events and activities",
+      "dueOn": "pay by {date}",
+      "delete": "Delete draft",
+      "deleted": "Draft deleted",
+      "open": "Open for joining",
+      "openBill": "Open and bill",
+      "opened": "Opened: parents can join now",
+      "openedBilled": "Opened: every student is billed",
+      "remind": "Remind unpaid",
+      "reminded": "Reminders are on their way",
+      "close": "Stop joining",
+      "closedMsg": "Closed for joining",
+      "cancelAll": "Call it off",
+      "cancelled": "Called off: unpaid bills cancelled",
+      "draftRequired": "When you open this, every student of the chosen classes gets a bill and their parents are told.",
+      "draftOptional": "When you open this, parents of the chosen classes are told and can join; joining bills their child.",
+      "collected": "Collected",
+      "ofExpected": "of {amount} billed",
+      "outstanding": "Still due",
+      "paidStudents": "Students paid",
+      "answers": "Not answered yet",
+      "declinedN": "{n} said no",
+      "show": "Show",
+      "filters": {
+        "all": "Everyone",
+        "unpaid": "Billed, not paid",
+        "paid": "Paid",
+        "pending": "Not answered",
+        "declined": "Said no"
+      },
+      "student": "Student",
+      "classSection": "Class",
+      "state": "State",
+      "actions": "Actions",
+      "bill": "Bill",
+      "billedOne": "{name} billed",
+      "collect": "Collect",
+      "memberStates": {
+        "pending": "Not answered",
+        "declined": "Said no",
+        "paid": "Paid",
+        "unpaid": "Unpaid"
+      },
+      "cancelTitle": "Call it off?",
+      "cancelHint": "Every unpaid bill is cancelled. If anyone has paid, cancel those receipts (refund) first.",
+      "reason": "Reason",
+      "keep": "Keep it",
+      "cancelConfirm": "Call it off",
+      "wholeClass": "All of {name}"
     }
   },
   "leaves": {
@@ -3178,7 +3285,8 @@
       "feeDue": "Fee due reminder",
       "paymentReceived": "Payment receipt",
       "resultPublished": "Result published",
-      "noticePublished": "New notice"
+      "noticePublished": "New notice",
+      "collectionOpened": "Event or trip to pay for"
     },
     "log": {
       "pageTitle": "Communication log",

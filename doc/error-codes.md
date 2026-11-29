@@ -78,6 +78,19 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | ---- | ----------------- |
 | `CLASS_HAS_STUDENTS` | Students are enrolled in this class; it cannot be removed |
 
+## collections
+
+| Code | Message (English) |
+| ---- | ----------------- |
+| `COLLECTION_ALREADY_PAID` | Already paid: ask the school for a refund |
+| `COLLECTION_CLOSED` | This is closed for joining |
+| `COLLECTION_EMPTY` | These sections have no active students |
+| `COLLECTION_HAS_PAYMENTS` | Some families have paid: cancel their receipts (refund) first |
+| `COLLECTION_REQUIRED` | This payment is required |
+| `COLLECTION_WRONG_STATUS` | Not possible while the collection is ${c.status} |
+| `NO_CURRENT_YEAR` | There is no current session |
+| `SECTION_NOT_CURRENT` | Pick sections of the current session |
+
 ## common
 
 | Code | Message (English) |

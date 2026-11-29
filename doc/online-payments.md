@@ -12,7 +12,7 @@ Counter collection is unchanged.
 | --- | --- | --- |
 | 1 | Online fee payment: orders, gateway interface, test gateway, portal Pay now, webhook, reconciliation data | Done (test gateway) |
 | 1 (partner) | Razorpay adapter (backend + browser checkout) | To do |
-| 2 | Pay for anything: trips, events, activities ("collections") | Planned |
+| 2 | Pay for anything: trips, events, activities ("collections") | Done |
 | 3 | Canteen wallet: top-ups, counter spending, spend alerts to parents | Planned |
 | 4 | Mobile apps: push notifications; SMS/WhatsApp for dues and payments | Planned |
 
@@ -64,6 +64,41 @@ POST /portal/payment-orders/:id/verify { payload }
   `test` in development and `none` in production; production refuses `test`.
 - `fees.onlinePayments` (school setting, Settings → Fees): on by default.
   Pay now shows only when this is on and a gateway is configured.
+
+## Events, trips and activities (Phase 2)
+
+Staff: **Fees → Events & trips** (`fees:read` to see, `fees:bill` to change).
+
+1. **Draft**: title, details, amount per student, pay-by date, the classes
+   and sections, and who pays:
+   - **Everyone** (required): exam fee, ID card. Opening bills every
+     active student of those sections.
+   - **Those who join** (optional): picnic, trip, club. Opening tells the
+     families; a student is billed when the family joins in the portal (or
+     staff press **Bill** for them at the counter).
+2. **Open**: the sections' active students are snapshotted as members and
+   families get a `collectionOpened` notification. Late admissions are
+   added with **Bill**.
+3. **Stop joining** (close) keeps the bills due. **Remind unpaid** sends a
+   due reminder to each billed family that hasn't paid. **Call it off**
+   cancels every unpaid bill (refused once anyone has paid: cancel those
+   receipts first).
+
+Every bill is an ordinary ad hoc invoice (line = the title), so it shows in
+the parent's Pay online list, at the counter, in the dues report and in
+receipts with no extra work. A family can say no, or change its mind while
+the bill is unpaid (the bill is cancelled).
+
+| Method | Path | Who |
+| --- | --- | --- |
+| GET/POST | `/collections`, GET/PATCH/DELETE `/collections/:id` | staff |
+| POST | `/collections/:id/open`, `/close`, `/cancel`, `/members`, `/remind` | staff (`fees:bill`) |
+| GET | `/portal/children/:id/collections` | parent |
+| POST | `/portal/children/:id/collections/:cid/join`, `/decline` | parent |
+
+Opening bills students one by one in a single transaction: fine for a few
+classes; a whole-school required collection of thousands of students should
+move to a background job later.
 
 ## Adding Razorpay (partner)
 

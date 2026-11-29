@@ -143,6 +143,7 @@ describe("visibleNav", () => {
           "invoices",
           "payments",
           "dues",
+          "events",
           "feeSetup",
           "openingBalances",
           "approvals",

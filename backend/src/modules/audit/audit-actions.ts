@@ -86,6 +86,9 @@ export const AUDIT_ACTIONS = {
   FEE_ADJUSTMENT_DECIDED: 'adjustment.decided',
   EXPENSE_RECORDED: 'expense.recorded',
   EXPENSE_VOIDED: 'expense.voided',
+  COLLECTION_OPENED: 'collection.opened',
+  COLLECTION_CLOSED: 'collection.closed',
+  COLLECTION_CANCELLED: 'collection.cancelled',
 
   // Sensitive data access (PRD 6.3). Recorded without the data itself.
   STUDENT_MEDICAL_VIEWED: 'student_medical.viewed',

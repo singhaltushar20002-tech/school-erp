@@ -42,6 +42,8 @@ export interface PayableBill {
   period: string
   dueDate: string
   owed: number
+  /** What the bill is for (fee heads, or the event's title). */
+  label: string
 }
 
 /**
@@ -78,7 +80,10 @@ export function PayOnline({
     }
     const done = await verifyPaymentOrder(order.id, result.payload)
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: childKeys.fees(studentId) }),
+      // Fees, and the events card (a paid event shows as paid).
+      queryClient.invalidateQueries({
+        queryKey: ["portal", "children", studentId],
+      }),
       queryClient.invalidateQueries({ queryKey: childKeys.payments }),
     ])
     if (done.status === "paid") {
@@ -164,7 +169,7 @@ export function PayOnline({
                     {f.month(b.period)}
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    {t("dueOn", { date: f.date(b.dueDate) })}
+                    {b.label} · {t("dueOn", { date: f.date(b.dueDate) })}
                   </span>
                 </span>
                 <span className="text-sm tabular-nums">{f.money(b.owed)}</span>

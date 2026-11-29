@@ -340,8 +340,8 @@ export class OnlinePaymentService {
     const receipts = await this.payments.receiptsForPayments(
       items.flatMap((o) => o.paymentIds),
     );
-    return {
-      ...page,
+    // Keep the Paginated instance: the envelope adds `meta` for it.
+    return Object.assign(page, {
       items: items.map((o) => ({
         id: o.id,
         status: o.status,
@@ -361,7 +361,7 @@ export class OnlinePaymentService {
           .map((id) => receipts.get(id))
           .filter((r): r is { id: string; number: string } => !!r),
       })),
-    };
+    });
   }
 
   private async view(

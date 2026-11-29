@@ -8,6 +8,7 @@ export const EVENTS = [
   "absent",
   "feeDue",
   "paymentReceived",
+  "collectionOpened",
   "resultPublished",
   "noticePublished",
 ] as const
@@ -97,6 +98,7 @@ export const PLACEHOLDERS: Record<NotificationEvent, string[]> = {
   absent: ["student_name", "class_name", "date"],
   feeDue: ["student_name", "amount", "due_date"],
   paymentReceived: ["student_name", "amount", "receipt_number"],
+  collectionOpened: ["student_name", "title", "amount", "due_date"],
   resultPublished: ["student_name", "result_name"],
   noticePublished: ["title", "summary"],
 }

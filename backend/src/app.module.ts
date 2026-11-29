@@ -53,6 +53,7 @@ import { NotificationModule } from '~/modules/notifications/notification.module'
 import { NoticeModule } from '~/modules/notices/notice.module';
 import { PortalModule } from '~/modules/portal/portal.module';
 import { OnlinePaymentModule } from '~/modules/online-payments/online-payment.module';
+import { CollectionModule } from '~/modules/collections/collection.module';
 import { ReportsModule } from '~/modules/reports/reports.module';
 import { DataExportModule } from '~/modules/data-export/data-export.module';
 import { CacheModule } from '~/shared/cache';
@@ -174,6 +175,7 @@ import { HostsModule } from '~/shared/hosts/app-hosts';
     NoticeModule,
     PortalModule,
     OnlinePaymentModule,
+    CollectionModule,
     ReportsModule,
     DataExportModule,
     FileModule,

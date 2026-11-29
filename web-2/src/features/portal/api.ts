@@ -280,6 +280,42 @@ export const portalPaymentsQuery = () =>
       apiFetch<PortalPayment[]>("/portal/payments", { signal }),
   })
 
+// --- Events, trips and activities (backend/src/modules/collections/) ----
+
+/** Something a child is part of beyond the regular fee. */
+export interface PortalCollection {
+  id: string
+  title: string
+  description: string | null
+  amount: number
+  dueDate: string
+  mode: "required" | "optional"
+  status: "open" | "closed"
+  memberStatus: "pending" | "billed" | "declined"
+  invoiceId: string | null
+  outstanding: number
+  paid: boolean
+}
+
+export const childCollectionsQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["portal", "children", id, "collections"] as const,
+    queryFn: ({ signal }) =>
+      apiFetch<PortalCollection[]>(`${child(id)}/collections`, { signal }),
+  })
+
+/** Joining bills the child; the bill then shows under Pay online. */
+export const joinCollection = (id: string, collectionId: string) =>
+  apiFetch<PortalCollection>(`${child(id)}/collections/${collectionId}/join`, {
+    method: "POST",
+  })
+
+export const declineCollection = (id: string, collectionId: string) =>
+  apiFetch<PortalCollection>(
+    `${child(id)}/collections/${collectionId}/decline`,
+    { method: "POST" }
+  )
+
 // --- Online payment (backend/src/modules/online-payments/) --------------
 
 export type PaymentOrderStatus = "created" | "paid" | "failed"

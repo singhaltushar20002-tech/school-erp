@@ -312,6 +312,11 @@ export const NAV: NavCategory[] = [
             permission: "fees:read",
           },
           {
+            id: "events",
+            href: "/dashboard/fees/events",
+            permission: "fees:read",
+          },
+          {
             id: "feeSetup",
             href: "/dashboard/fees/setup",
             permission: "fees:setup",

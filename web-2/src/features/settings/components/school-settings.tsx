@@ -92,6 +92,7 @@ const EVENTS = [
   "absent",
   "feeDue",
   "paymentReceived",
+  "collectionOpened",
   "resultPublished",
   "noticePublished",
 ] as const

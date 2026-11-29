@@ -14,6 +14,7 @@ export const DISPATCHED_EVENTS = [
   DOMAIN_EVENTS.RESULTS_PUBLISHED,
   DOMAIN_EVENTS.PAYMENT_RECEIVED,
   DOMAIN_EVENTS.FEES_DUE_REMINDER,
+  DOMAIN_EVENTS.COLLECTION_OPENED,
 ] as const;
 
 /**
@@ -94,6 +95,21 @@ export class EventDispatcherService {
         });
         return;
       }
+      case DOMAIN_EVENTS.COLLECTION_OPENED: {
+        const { currency, numerals } = await this.settings.getSection('locale');
+        await this.perStudent(
+          p.studentIds as string[],
+          'collectionOpened',
+          (s) => ({
+            student_name: s.fullName,
+            title: text('title'),
+            amount: formatMoney(Number(p.amount), { currency, numerals }),
+            due_date: text('dueDate'),
+          }),
+          (studentId) => `/student/fees?child=${studentId}`,
+        );
+        return;
+      }
       case DOMAIN_EVENTS.FEES_DUE_REMINDER: {
         const { currency, numerals } = await this.settings.getSection('locale');
         await this.perStudent(
@@ -115,7 +131,7 @@ export class EventDispatcherService {
   /** One notification per student to the student's family. */
   private async perStudent(
     studentIds: string[],
-    key: 'resultPublished' | 'feeDue',
+    key: 'resultPublished' | 'feeDue' | 'collectionOpened',
     vars: (s: { fullName: string }) => Record<string, string>,
     link: (studentId: string) => string,
   ): Promise<void> {

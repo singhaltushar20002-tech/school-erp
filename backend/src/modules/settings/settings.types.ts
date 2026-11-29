@@ -209,6 +209,7 @@ export const NOTIFICATION_EVENTS = [
   'absent',
   'feeDue',
   'paymentReceived',
+  'collectionOpened',
   'resultPublished',
   'noticePublished',
 ] as const;
