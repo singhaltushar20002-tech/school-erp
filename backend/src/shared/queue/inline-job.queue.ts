@@ -39,7 +39,7 @@ export class InlineJobQueue extends JobQueue {
     }
     const record: InlineJobRecord = { queue, name, payload };
     this.jobs.push(record);
-    const attempts = options.attempts ?? 3;
+    const attempts = options.attempts ?? 1;
     const run = new Promise<void>((resolve) => {
       setTimeout(() => {
         void (async () => {

@@ -67,7 +67,7 @@ describe('QueueModule (inline driver)', () => {
           queue: QUEUES.exports,
           name: 'sample',
           attempt: 1,
-          attempts: 3,
+          attempts: 1,
         },
       },
     ]);
