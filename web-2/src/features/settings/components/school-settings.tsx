@@ -58,6 +58,7 @@ interface AllSettings {
     graceDays: number
     reminderDays: number[]
     blockResultsOnDues: boolean
+    onlinePayments: boolean
   }
   notifications: {
     events: Record<string, { inApp: boolean; email: boolean; sms: boolean }>
@@ -440,6 +441,7 @@ function FeesTab({ s }: { s: AllSettings }) {
     reminderDays: s.fees.reminderDays.join(", "),
   })
   const [block, setBlock] = useState(s.fees.blockResultsOnDues)
+  const [online, setOnline] = useState(s.fees.onlinePayments)
   const num = (k: "billingDay" | "dueDay" | "graceDays", max: number) => (
     <Field id={`f-${k}`} label={t(k)} hint={t(`${k}Hint`)}>
       <Input
@@ -475,6 +477,10 @@ function FeesTab({ s }: { s: AllSettings }) {
           <Switch checked={block} onCheckedChange={(on) => setBlock(on)} />
           {t("blockResults")}
         </Label>
+        <Label className="flex items-center gap-2 font-normal sm:col-span-2">
+          <Switch checked={online} onCheckedChange={(on) => setOnline(on)} />
+          {t("onlinePayments")}
+        </Label>
       </div>
       <SaveBar
         busy={save.isPending}
@@ -489,6 +495,7 @@ function FeesTab({ s }: { s: AllSettings }) {
               .map(Number)
               .filter((n) => Number.isInteger(n) && n > 0),
             blockResultsOnDues: block,
+            onlinePayments: online,
           })
         }
       />

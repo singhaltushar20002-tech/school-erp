@@ -83,6 +83,8 @@ export class UpdateFeesSettingsDto {
   reminderDays?: number[];
 
   @IsBoolean() blockResultsOnDues?: boolean;
+
+  @IsBoolean() onlinePayments?: boolean;
 }
 
 export class UpdateSecuritySettingsDto {

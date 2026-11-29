@@ -280,6 +280,57 @@ export const portalPaymentsQuery = () =>
       apiFetch<PortalPayment[]>("/portal/payments", { signal }),
   })
 
+// --- Online payment (backend/src/modules/online-payments/) --------------
+
+export type PaymentOrderStatus = "created" | "paid" | "failed"
+
+/** An online payment attempt; `checkout` opens the gateway's checkout. */
+export interface PaymentOrder {
+  id: string
+  status: PaymentOrderStatus
+  amount: number
+  currency: string
+  /** `test` (pretend checkout) or `razorpay`. */
+  gateway: string
+  checkout: Record<string, unknown> | null
+  receiptIds: string[]
+  /** Paid but no longer owed: the school refunds it. */
+  excess: number
+  failureReason: string | null
+}
+
+export const paymentOptionsQuery = () =>
+  queryOptions({
+    queryKey: ["portal", "payment-options"] as const,
+    queryFn: ({ signal }) =>
+      apiFetch<{ enabled: boolean; gateway: string | null }>(
+        "/portal/payment-orders/options",
+        { signal }
+      ),
+    staleTime: 5 * 60_000,
+  })
+
+/** Pays these invoices in full. One key per attempt makes a retry safe. */
+export const createPaymentOrder = (
+  body: { studentIds: string[]; invoiceIds: string[] },
+  idempotencyKey: string
+) =>
+  apiFetch<PaymentOrder>("/portal/payment-orders", {
+    method: "POST",
+    body,
+    headers: { "idempotency-key": idempotencyKey },
+  })
+
+/** What the gateway's checkout handed back. */
+export const verifyPaymentOrder = (
+  id: string,
+  payload: Record<string, unknown>
+) =>
+  apiFetch<PaymentOrder>(`/portal/payment-orders/${id}/verify`, {
+    method: "POST",
+    body: { payload },
+  })
+
 export const portalNoticesQuery = () =>
   queryOptions({
     queryKey: childKeys.notices,

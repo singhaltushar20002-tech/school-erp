@@ -16,7 +16,11 @@ async function bootstrap() {
   const tracking = initErrorTracking();
 
   // Buffer start-up logs until pino is ready, then route Nest's logger to it.
-  const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  const app = await NestFactory.create(AppModule, {
+    bufferLogs: true,
+    // Payment webhooks check the gateway's signature over the raw body.
+    rawBody: true,
+  });
   app.useLogger(app.get(PinoLogger));
 
   configureApp(app);

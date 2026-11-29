@@ -117,7 +117,7 @@ export interface TeacherDashboard {
 }
 
 export type PaymentChannel =
-  "cash" | "cheque" | "card" | "bank_slip" | "upi" | "bank_transfer"
+  "cash" | "cheque" | "card" | "bank_slip" | "upi" | "bank_transfer" | "online"
 
 /** `GET /dashboards/accountant` (`dashboard_accountant:read`). */
 export interface AccountantDashboard {

@@ -53,7 +53,7 @@ import {
   COUNTER_CHANNELS,
   feeKeys,
   receiptPdfUrl,
-  type PaymentChannel,
+  type CounterChannel,
   type Receipt,
 } from "../api"
 
@@ -198,7 +198,7 @@ function PayForm({
   const queryClient = useQueryClient()
   const due = statement.outstanding
   const [amount, setAmount] = useState(due > 0 ? String(due / 100) : "")
-  const [channel, setChannel] = useState<PaymentChannel>("cash")
+  const [channel, setChannel] = useState<CounterChannel>("cash")
   const [reference, setReference] = useState("")
   // One key per attempt: a retry after a network error is the same payment.
   const [attempt, setAttempt] = useState(() => randomId())

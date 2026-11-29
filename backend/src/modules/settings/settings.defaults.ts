@@ -96,6 +96,7 @@ export const DEFAULT_SETTINGS: OrgSettingsValues = {
     graceDays: 10,
     reminderDays: [3, 15],
     blockResultsOnDues: false,
+    onlinePayments: true,
   },
   notifications: {
     events: Object.fromEntries(

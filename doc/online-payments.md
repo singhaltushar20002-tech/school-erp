@@ -1,0 +1,123 @@
+# Online payments
+
+Parents pay school fees online from the parent portal (and, later, the
+Android and iOS apps, which use the same API). The money becomes an ordinary
+payment with a receipt, a ledger entry, an audit row and a "payment
+received" notification, exactly like a payment taken at the school office.
+Counter collection is unchanged.
+
+## Phases
+
+| Phase | What | Status |
+| --- | --- | --- |
+| 1 | Online fee payment: orders, gateway interface, test gateway, portal Pay now, webhook, reconciliation data | Done (test gateway) |
+| 1 (partner) | Razorpay adapter (backend + browser checkout) | To do |
+| 2 | Pay for anything: trips, events, activities ("collections") | Planned |
+| 3 | Canteen wallet: top-ups, counter spending, spend alerts to parents | Planned |
+| 4 | Mobile apps: push notifications; SMS/WhatsApp for dues and payments | Planned |
+
+## How it works
+
+```
+Parent portal / app                Backend                          Gateway
+------------------                 -------                          -------
+Pay now (picks bills) ──POST /portal/payment-orders──▶ payment_orders row
+                                    gateway.createOrder() ─────────▶ order
+                       ◀── { id, amount, gateway, checkout } ──
+open checkout(checkout) ─────────────────────────────────────────▶ parent pays
+                       ◀──────────────── checkout result ─────────
+POST /portal/payment-orders/:id/verify { payload }
+                                    gateway.verifyCheckout()
+                                    settle() → PaymentService.collect(channel "online")
+                                                                     │
+                       POST /api/public/payment-webhooks/:gateway ◀──┘ (also)
+                                    gateway.parseWebhook() → settle()
+```
+
+- `settle()` is idempotent: it locks the order row and only a `created` (or
+  `failed`, for a late capture) order moves to `paid`. The checkout
+  callback and the webhook can both arrive, in any order, any number of
+  times.
+- One payment and receipt per student in the order, allocated to the exact
+  invoice lines the parent chose.
+- If a line was settled at the counter between ordering and paying, only
+  what is still owed is allocated; the rest is kept in
+  `payment_orders.excess` for the school to refund (`GET
+  /online-payments?needsRefund=true`).
+- Online payments are recorded with `received_by` null (nobody at the
+  school collected them). Staff can't record channel `online` by hand.
+
+### Endpoints
+
+| Method | Path | Who | What |
+| --- | --- | --- | --- |
+| GET | `/portal/payment-orders/options` | parent | `{ enabled, gateway }` |
+| POST | `/portal/payment-orders` | parent | `{ studentIds, invoiceIds }` → order with `checkout`; send an `idempotency-key` header |
+| GET | `/portal/payment-orders/:id` | parent | the order (poll after checkout) |
+| POST | `/portal/payment-orders/:id/verify` | parent | `{ payload }` from checkout → order |
+| POST | `/public/payment-webhooks/:gateway` | gateway | webhook, raw body signed |
+| GET | `/online-payments?status=&needsRefund=` | staff (`fees:collect` or `ledger:read`) | every attempt, with receipts |
+
+### Switches
+
+- `PAYMENT_GATEWAY` (backend env): `test`, `razorpay` or `none`. Unset means
+  `test` in development and `none` in production; production refuses `test`.
+- `fees.onlinePayments` (school setting, Settings → Fees): on by default.
+  Pay now shows only when this is on and a gateway is configured.
+
+## Adding Razorpay (partner)
+
+Everything outside these files stays as it is.
+
+### Backend
+
+1. Create `backend/src/modules/online-payments/gateways/razorpay.gateway.ts`
+   implementing `PaymentGateway` (`gateways/payment-gateway.ts`):
+   - `code = 'razorpay'`.
+   - `createOrder(input)`: `POST https://api.razorpay.com/v1/orders` with
+     `amount` (paise), `currency`, `receipt: input.orderId`,
+     `notes: { orgId, orderId }`. Return `gatewayOrderId` = Razorpay's
+     `order_id` and `checkout` = `{ key: RAZORPAY_KEY_ID, order_id, amount,
+     currency, name, description }` (never the secret).
+   - `verifyCheckout(order, payload)`: check
+     `HMAC_SHA256(order_id + "|" + razorpay_payment_id, RAZORPAY_KEY_SECRET)
+     === razorpay_signature` and that `razorpay_order_id` equals
+     `order.gatewayOrderId`; throw `GatewayVerificationError` otherwise.
+     Fetch the payment to read the captured amount, then return
+     `{ status: 'paid', … }` (or `failed`).
+   - `parseWebhook(rawBody, headers)`: check `x-razorpay-signature` =
+     `HMAC_SHA256(rawBody, RAZORPAY_WEBHOOK_SECRET)`; map `order.paid` /
+     `payment.captured` to `paid` and `payment.failed` to `failed`; return
+     null for other events.
+2. Return it from `GatewayRegistry.build()` for `razorpay`.
+3. Add `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`
+   to `src/config/env.validation.ts` (required when
+   `PAYMENT_GATEWAY=razorpay`) and to `.env.example`.
+4. In the Razorpay dashboard, point the webhook at
+   `https://<api host>/api/public/payment-webhooks/razorpay` with the
+   events `order.paid`, `payment.captured`, `payment.failed`.
+5. Where each school's money lands (Razorpay Route linked accounts, or each
+   school's own account through the Partner program) only changes
+   `createOrder` (for Route: `transfers` to the school's linked account) and
+   adds a per-school account id; decide this before going live.
+
+### Web (`web-2`)
+
+Fill in `razorpayCheckout()` in `src/features/portal/checkout.ts`: load
+`https://checkout.razorpay.com/v1/checkout.js`, open
+`new Razorpay({ ...checkout, handler, modal: { ondismiss } })`, resolve
+`{ kind: "done", payload: response }` from `handler` and `{ kind: "closed" }`
+from `ondismiss`. `pay-online.tsx` already calls it and verifies the result.
+
+### Mobile apps
+
+Same API: create the order, open Razorpay's Android/iOS SDK with
+`checkout`, post the SDK's success payload to `/verify`. The webhook covers
+an app that closes before posting.
+
+### Testing
+
+- Local, no keys: `PAYMENT_GATEWAY=test` (the default) shows a test
+  checkout with Pay / Decline.
+- Razorpay test mode: test keys plus a tunnel (ngrok) for the webhook.
+- Live checkout needs HTTPS on the school's address.

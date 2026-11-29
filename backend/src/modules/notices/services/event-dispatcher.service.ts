@@ -70,7 +70,7 @@ export class EventDispatcherService {
             student_name: s.fullName,
             result_name: text('resultName'),
           }),
-          (studentId) => `/portal/children/${studentId}/results`,
+          (studentId) => `/student/results?child=${studentId}`,
         );
         return;
       }
@@ -89,7 +89,7 @@ export class EventDispatcherService {
             receipt_number: text('receiptNumber'),
             student_name: names.join(', '),
           },
-          link: '/portal/payments',
+          link: '/student/fees',
           data: { receiptId: p.receiptId },
         });
         return;
@@ -105,7 +105,7 @@ export class EventDispatcherService {
             amount: formatMoney(Number(p.outstanding), { currency, numerals }),
             due_date: text('dueDate'),
           }),
-          (studentId) => `/portal/children/${studentId}/fees`,
+          (studentId) => `/student/fees?child=${studentId}&pay=1`,
         );
         return;
       }

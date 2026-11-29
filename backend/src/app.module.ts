@@ -52,6 +52,7 @@ import { FeeModule } from '~/modules/fees/fee.module';
 import { NotificationModule } from '~/modules/notifications/notification.module';
 import { NoticeModule } from '~/modules/notices/notice.module';
 import { PortalModule } from '~/modules/portal/portal.module';
+import { OnlinePaymentModule } from '~/modules/online-payments/online-payment.module';
 import { ReportsModule } from '~/modules/reports/reports.module';
 import { DataExportModule } from '~/modules/data-export/data-export.module';
 import { CacheModule } from '~/shared/cache';
@@ -172,6 +173,7 @@ import { HostsModule } from '~/shared/hosts/app-hosts';
     NotificationModule,
     NoticeModule,
     PortalModule,
+    OnlinePaymentModule,
     ReportsModule,
     DataExportModule,
     FileModule,

@@ -18,6 +18,7 @@ import { IsDateOnly } from '~/common/decorators/is-date-only.decorator';
 import { PaginationQueryDto } from '~/common/dto/pagination-query.dto';
 import {
   AdjustmentType,
+  COUNTER_CHANNELS,
   ApprovalStatus,
   LedgerAccount,
   PaymentChannel,
@@ -52,7 +53,7 @@ export class CreatePaymentDto {
   guardianId?: string;
 
   @IsDefined()
-  @IsEnum(PaymentChannel)
+  @IsIn(COUNTER_CHANNELS)
   channel: PaymentChannel;
 
   @IsDefined()

@@ -594,7 +594,8 @@
         "card": "Card",
         "bank_slip": "Bank slip",
         "upi": "UPI",
-        "bank_transfer": "Bank transfer"
+        "bank_transfer": "Bank transfer",
+        "online": "Online"
       }
     },
     "onboarding": {
@@ -1197,6 +1198,23 @@
       "booksHint": "Please return books on time; late returns cost {fine} a day.",
       "overdue": "{n} days late",
       "due": "Due {date}"
+    },
+    "pay": {
+      "title": "Pay online",
+      "hint": "Pick the bills to pay. You get the receipt here and by message as soon as the payment goes through.",
+      "dueOn": "Due {date}",
+      "payAmount": "Pay {amount}",
+      "counterToo": "You can still pay at the school office.",
+      "startFailed": "The payment could not be started",
+      "closed": "Payment not completed. Nothing was charged.",
+      "paid": "{amount} paid",
+      "paidHint": "The receipt is under Receipts.",
+      "excess": "Part of this was already paid at the school. The school will refund the difference.",
+      "failed": "The payment did not go through",
+      "testTitle": "Test payment",
+      "testHint": "Demo mode: no real money moves. Choose what the bank would say.",
+      "testPay": "Pay (test)",
+      "testFail": "Decline (test)"
     }
   },
   "ui": {
@@ -1574,7 +1592,8 @@
       "cheque": "Cheque",
       "card": "Card",
       "bank_transfer": "Bank transfer",
-      "bank_slip": "Bank slip"
+      "bank_slip": "Bank slip",
+      "online": "Online"
     },
     "collect": {
       "title": "Collect fees",
@@ -3367,7 +3386,8 @@
       "graceDaysHint": "Days after the due date before a late fine.",
       "reminderDays": "Reminders (days after due)",
       "reminderDaysHint": "For example 3, 15.",
-      "blockResults": "Hold back report cards while fees are overdue"
+      "blockResults": "Hold back report cards while fees are overdue",
+      "onlinePayments": "Parents can pay fees online in the parent portal"
     },
     "notifications": {
       "hint": "Which automatic messages go out, and how.",

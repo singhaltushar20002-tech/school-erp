@@ -286,6 +286,16 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | `CURRICULUM_TEMPLATE_IN_USE` | The school uses the "${inUse}" curriculum template; only one can be applied |
 | `ONBOARDING_INCOMPLETE` | Finish the required setup steps first |
 
+## online-payments
+
+| Code | Message (English) |
+| ---- | ----------------- |
+| `GATEWAY_UNAVAILABLE` | This payment can no longer be checked here |
+| `INVOICE_NOT_PAYABLE` | Invoice ${invoice.number} has nothing to pay |
+| `NOTHING_DUE` | Nothing is due on these invoices |
+| `ONLINE_PAYMENTS_OFF` | Online payment is not available at this school |
+| `PAYMENT_NOT_VERIFIED` | The payment could not be verified |
+
 ## organizations
 
 | Code | Message (English) |

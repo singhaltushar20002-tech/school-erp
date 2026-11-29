@@ -38,7 +38,7 @@ export class Notification extends OrgScopedEntity {
   @Column({ type: 'text' })
   body: string;
 
-  /** Frontend path to open, e.g. `/portal/children/<id>/results`. */
+  /** Frontend path to open, e.g. `/student/results?child=<id>` (the web portal). */
   @Column({ type: 'varchar', length: 300, nullable: true })
   link: string | null;
 

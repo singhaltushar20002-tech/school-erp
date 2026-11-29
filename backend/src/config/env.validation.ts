@@ -82,6 +82,13 @@ export const envValidationSchema = Joi.object({
   MAIL_PASS: Joi.string().allow('').optional(),
   MAIL_FROM_NAME: Joi.string().optional(),
   MAIL_FROM_ADDRESS: Joi.string().optional(),
+  // Online payments: `test` (fake checkout, never in production),
+  // `razorpay`, or `none`. Unset: `test` in development, `none` in production.
+  PAYMENT_GATEWAY: Joi.string().when('NODE_ENV', {
+    is: 'production',
+    then: Joi.valid('none', 'razorpay').default('none'),
+    otherwise: Joi.valid('none', 'test', 'razorpay').default('test'),
+  }),
   APP_URL: Joi.string().uri().optional(),
   ROOT_DOMAIN: Joi.string().hostname().optional(),
   // Host custom domains CNAME to; defaults to `schools.${ROOT_DOMAIN}`.

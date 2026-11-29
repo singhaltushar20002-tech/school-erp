@@ -45,5 +45,6 @@ import { LibraryModule } from '~/modules/library/library.module';
   ],
   controllers: [PortalController],
   providers: [PortalAccessService, PortalService],
+  exports: [PortalAccessService],
 })
 export class PortalModule {}
