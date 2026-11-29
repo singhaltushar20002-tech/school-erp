@@ -105,6 +105,12 @@ import { StudentDiscountService } from './services/student-discount.service';
     FeeJobs,
     FeeScheduler,
   ],
-  exports: [FeeSetupService, FeeReportService, InvoiceService, PaymentService],
+  exports: [
+    FeeSetupService,
+    FeeReportService,
+    InvoiceService,
+    PaymentService,
+    LedgerService,
+  ],
 })
 export class FeeModule {}

@@ -295,6 +295,12 @@ export const PERMISSIONS = {
   /** Catalogue, issue and return, fines. */
   LIBRARY_MANAGE: 'library:manage',
 
+  // Canteen wallets (Phase 3 of doc/online-payments.md)
+  /** The canteen counter: find a student, charge, undo today's sale. */
+  CANTEEN_SELL: 'canteen:sell',
+  /** Menu, cash top-ups, refunds, wallet rules and reports. */
+  CANTEEN_MANAGE: 'canteen:manage',
+
   // Payroll
   PAYROLL_READ: 'payroll:read',
   /** Salary structures, payroll runs, payslips. */

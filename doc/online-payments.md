@@ -13,7 +13,7 @@ Counter collection is unchanged.
 | 1 | Online fee payment: orders, gateway interface, test gateway, portal Pay now, webhook, reconciliation data | Done (test gateway) |
 | 1 (partner) | Razorpay adapter (backend + browser checkout) | To do |
 | 2 | Pay for anything: trips, events, activities ("collections") | Done |
-| 3 | Canteen wallet: top-ups, counter spending, spend alerts to parents | Planned |
+| 3 | Canteen wallet: top-ups, counter spending, spend alerts to parents | Done |
 | 4 | Mobile apps: push notifications; SMS/WhatsApp for dues and payments | Planned |
 
 ## How it works
@@ -99,6 +99,41 @@ the bill is unpaid (the bill is cancelled).
 Opening bills students one by one in a single transaction: fine for a few
 classes; a whole-school required collection of thousands of students should
 move to a background job later.
+
+## Canteen wallets (Phase 3)
+
+Every student has a canteen balance (created on first use).
+
+- **Parents** (portal → Canteen): see the balance, today's spending and
+  every purchase; add money online (same gateway as fees, order purpose
+  `wallet_topup`, credited on capture); set a daily limit; freeze spending
+  (lost ID card).
+- **Counter** (Canteen → Counter, `canteen:sell`): scan or type the
+  admission number (or search by name), tap menu items or add another item,
+  charge. Refused when it would take the balance below zero, past the daily
+  limit, or the wallet is frozen. Today's sales can be undone at the
+  counter; older ones need `canteen:manage`.
+- **Office** (Canteen → Wallets / Menu, `canteen:manage`): balances, cash
+  or UPI top-ups, refunds, limits and freezing; the menu (quick buttons).
+- **Families are told** (`walletTopup`, `canteenPurchase`, `walletLow`):
+  every top-up, every purchase (in-app only by default: one email per
+  samosa is too many) and once when the balance falls to the school's
+  low-balance mark (Settings → Fees; re-armed by the next top-up).
+- **Money**: every change is a `wallet_transactions` row with the balance
+  after; the database refuses a negative balance. Top-ups (cash → cash
+  book, UPI/online → bank book) and cash refunds are in the ledger;
+  purchases move no cash.
+- **Roles**: admins and accountants get both keys. For canteen staff,
+  create a role with `canteen:sell` (Settings → Roles).
+
+| Method | Path | Who |
+| --- | --- | --- |
+| GET | `/canteen/lookup?code=`, `/canteen/wallets/:studentId`, `/canteen/menu`, `/canteen/today` | counter |
+| POST | `/canteen/sales`, `/canteen/sales/:id/reverse` | counter |
+| GET | `/canteen/wallets?q=&low=` | office |
+| POST | `/canteen/topups`, `/canteen/refunds`; PATCH `/canteen/wallets/:studentId`; `/canteen/menu` CRUD | office |
+| GET/PATCH | `/portal/children/:id/wallet` | parent |
+| POST | `/portal/payment-orders/topup` `{ studentId, amount }` | parent |
 
 ## Adding Razorpay (partner)
 

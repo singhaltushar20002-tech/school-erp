@@ -21,6 +21,8 @@ export enum PaymentOrderStatus {
 /** What the money is for. Phase 2 adds collections, Phase 3 wallet top-ups. */
 export enum PaymentOrderPurpose {
   FEES = 'fees',
+  /** Canteen credit for one student (`studentId`). */
+  WALLET_TOPUP = 'wallet_topup',
 }
 
 /** One invoice line the order pays, with the amount owed when it was made. */
@@ -85,8 +87,13 @@ export class PaymentOrder extends OrgScopedEntity {
   @Column({ name: 'payer_user_id', type: 'uuid' })
   payerUserId: string;
 
+  /** Fees: the invoice lines paid. Empty for a wallet top-up. */
   @Column({ type: 'jsonb' })
   lines: PaymentOrderLine[];
+
+  /** Wallet top-up: whose wallet. */
+  @Column({ name: 'student_id', type: 'uuid', nullable: true })
+  studentId: string | null;
 
   /** Payments made from it, one per student. */
   @Column({ name: 'payment_ids', type: 'uuid', array: true, default: '{}' })

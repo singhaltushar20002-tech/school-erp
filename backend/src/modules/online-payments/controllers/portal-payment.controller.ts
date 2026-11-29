@@ -16,6 +16,7 @@ import { PermissionsGuard } from '~/modules/rbac/guards/permissions.guard';
 import { PERMISSIONS } from '~/modules/rbac/permissions.catalog';
 import {
   CreatePaymentOrderDto,
+  CreateTopupOrderDto,
   VerifyPaymentOrderDto,
 } from '../dto/payment-order.dto';
 import { OnlinePaymentService } from '../services/online-payment.service';
@@ -51,6 +52,14 @@ export class PortalPaymentController {
   @ResponseMessage('Payment started')
   create(@Body() dto: CreatePaymentOrderDto) {
     return this.online.create(dto);
+  }
+
+  /** Canteen credit for one of the user's children. */
+  @Post('topup')
+  @Idempotent()
+  @ResponseMessage('Top-up started')
+  topup(@Body() dto: CreateTopupOrderDto) {
+    return this.online.createTopup(dto.studentId, dto.amount);
   }
 
   @Get(':id')

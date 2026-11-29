@@ -280,6 +280,51 @@ export const portalPaymentsQuery = () =>
       apiFetch<PortalPayment[]>("/portal/payments", { signal }),
   })
 
+// --- Canteen wallet (backend/src/modules/canteen/) ----------------------
+
+export interface PortalWallet {
+  wallet: {
+    balance: number
+    dailyLimit: number | null
+    spentToday: number
+    canSpend: number
+    status: "active" | "frozen"
+    low: boolean
+  }
+  transactions: {
+    id: string
+    kind: "topup" | "purchase" | "reversal" | "refund"
+    amount: number
+    balanceAfter: number
+    description: string
+    createdAt: string
+    reversed: boolean
+  }[]
+}
+
+export const childWalletQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["portal", "children", id, "wallet"] as const,
+    queryFn: ({ signal }) =>
+      apiFetch<PortalWallet>(`${child(id)}/wallet`, { signal }),
+  })
+
+export const setChildWalletRules = (
+  id: string,
+  body: { dailyLimit?: number | null; status?: "active" | "frozen" }
+) => apiFetch<unknown>(`${child(id)}/wallet`, { method: "PATCH", body })
+
+/** Starts an online canteen top-up; open its checkout like a fee payment. */
+export const createTopupOrder = (
+  body: { studentId: string; amount: number },
+  idempotencyKey: string
+) =>
+  apiFetch<PaymentOrder>("/portal/payment-orders/topup", {
+    method: "POST",
+    body,
+    headers: { "idempotency-key": idempotencyKey },
+  })
+
 // --- Events, trips and activities (backend/src/modules/collections/) ----
 
 /** Something a child is part of beyond the regular fee. */

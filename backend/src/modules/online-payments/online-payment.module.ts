@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { CanteenModule } from '~/modules/canteen/canteen.module';
 import { FeeModule } from '~/modules/fees/fee.module';
 import { PlanModule } from '~/modules/plans/plan.module';
 import { PortalModule } from '~/modules/portal/portal.module';
@@ -24,6 +25,7 @@ import { PaymentWebhookService } from './services/payment-webhook.service';
     TypeOrmModule.forFeature([PaymentOrder]),
     RbacModule,
     FeeModule,
+    CanteenModule,
     PlanModule,
     PortalModule,
     SettingsModule,

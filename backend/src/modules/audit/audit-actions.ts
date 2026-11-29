@@ -89,6 +89,10 @@ export const AUDIT_ACTIONS = {
   COLLECTION_OPENED: 'collection.opened',
   COLLECTION_CLOSED: 'collection.closed',
   COLLECTION_CANCELLED: 'collection.cancelled',
+  WALLET_TOPUP: 'wallet.topup',
+  WALLET_REFUND: 'wallet.refund',
+  WALLET_RULES_CHANGED: 'wallet.rules_changed',
+  CANTEEN_SALE_REVERSED: 'canteen_sale.reversed',
 
   // Sensitive data access (PRD 6.3). Recorded without the data itself.
   STUDENT_MEDICAL_VIEWED: 'student_medical.viewed',

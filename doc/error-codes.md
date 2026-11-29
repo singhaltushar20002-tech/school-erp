@@ -56,6 +56,18 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | `SESSION_REVOKED` | Your session has ended. Please sign in again. |
 | `WRONG_PASSWORD` | Current password is incorrect |
 
+## canteen
+
+| Code | Message (English) |
+| ---- | ----------------- |
+| `CANTEEN_ALREADY_REVERSED` | This sale was already undone |
+| `CANTEEN_ITEM_UNKNOWN` | That item is not on the menu |
+| `CANTEEN_REVERSE_OLD` | Only today's sales can be undone at the counter |
+| `STUDENT_NOT_FOUND` | No student with that admission number |
+| `WALLET_DAILY_LIMIT` | Over today's spending limit |
+| `WALLET_FROZEN` | This wallet is frozen |
+| `WALLET_INSUFFICIENT` | Not enough balance |
+
 ## certificates
 
 | Code | Message (English) |
@@ -273,7 +285,6 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | ---- | ----------------- |
 | `COPY_NOT_AVAILABLE` | That copy is ${copy.status} |
 | `COPY_NOT_FOUND` | No copy with accession number "${dto.accessionNo}" |
-| `STUDENT_NOT_FOUND` | No student with ID "${dto.studentId}" |
 
 ## notices
 

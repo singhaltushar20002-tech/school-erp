@@ -97,7 +97,7 @@ export function CollectFees() {
   )
 }
 
-function StudentSearch({ onPick }: { onPick: (id: string) => void }) {
+export function StudentSearch({ onPick }: { onPick: (id: string) => void }) {
   const t = useTranslations("fees.collect")
   const [search, setSearch] = useState("")
   const q = useDebouncedValue(search.trim(), 300)

@@ -9,6 +9,9 @@ export const EVENTS = [
   "feeDue",
   "paymentReceived",
   "collectionOpened",
+  "walletTopup",
+  "canteenPurchase",
+  "walletLow",
   "resultPublished",
   "noticePublished",
 ] as const
@@ -99,6 +102,9 @@ export const PLACEHOLDERS: Record<NotificationEvent, string[]> = {
   feeDue: ["student_name", "amount", "due_date"],
   paymentReceived: ["student_name", "amount", "receipt_number"],
   collectionOpened: ["student_name", "title", "amount", "due_date"],
+  walletTopup: ["student_name", "amount", "balance"],
+  canteenPurchase: ["student_name", "amount", "items", "balance"],
+  walletLow: ["student_name", "balance"],
   resultPublished: ["student_name", "result_name"],
   noticePublished: ["title", "summary"],
 }

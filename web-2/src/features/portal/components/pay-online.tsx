@@ -1,7 +1,7 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { CreditCardIcon, FlaskConicalIcon } from "lucide-react"
+import { CreditCardIcon } from "lucide-react"
 import { useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
@@ -15,27 +15,13 @@ import {
   CardTitle,
 } from "~/components/ui/card"
 import { Checkbox } from "~/components/ui/checkbox"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "~/components/ui/dialog"
 import { toast } from "~/components/ui/toast"
 import { useSchoolFormat } from "~/features/settings/use-school-format"
 import { isApiError } from "~/lib/api/errors"
 import { randomId } from "~/lib/random-id"
 
-import {
-  childKeys,
-  createPaymentOrder,
-  paymentOptionsQuery,
-  verifyPaymentOrder,
-  type PaymentOrder,
-} from "../api"
-import { razorpayCheckout, type CheckoutResult } from "../checkout"
+import { childKeys, createPaymentOrder, paymentOptionsQuery } from "../api"
+import { useCheckout } from "./use-checkout"
 
 export interface PayableBill {
   id: string
@@ -68,17 +54,10 @@ export function PayOnline({
   )
   // One key per attempt: a retry after a network error is the same order.
   const [attempt, setAttempt] = useState(() => randomId())
-  const [testOrder, setTestOrder] = useState<PaymentOrder | null>(null)
-
   const chosen = bills.filter((b) => picked.has(b.id))
   const total = chosen.reduce((n, b) => n + b.owed, 0)
 
-  async function finish(order: PaymentOrder, result: CheckoutResult) {
-    if (result.kind === "closed") {
-      toast.add({ title: t("closed"), type: "info" })
-      return
-    }
-    const done = await verifyPaymentOrder(order.id, result.payload)
+  const checkout = useCheckout(async (done) => {
     await Promise.all([
       // Fees, and the events card (a paid event shows as paid).
       queryClient.invalidateQueries({
@@ -99,7 +78,7 @@ export function PayOnline({
         type: "error",
       })
     }
-  }
+  })
 
   const pay = useMutation({
     mutationFn: async () => {
@@ -108,31 +87,11 @@ export function PayOnline({
         attempt
       )
       setAttempt(randomId())
-      if (order.gateway === "test") {
-        setTestOrder(order)
-        return
-      }
-      if (order.gateway === "razorpay") {
-        await finish(order, await razorpayCheckout(order.checkout ?? {}))
-        return
-      }
-      throw new Error(`Unknown gateway ${order.gateway}`)
+      await checkout.open(order)
     },
     onError: (error) =>
       toast.add({
         title: t("startFailed"),
-        description: isApiError(error) ? error.message : undefined,
-        type: "error",
-      }),
-  })
-
-  const confirmTest = useMutation({
-    mutationFn: (outcome: "success" | "failure") =>
-      finish(testOrder!, { kind: "done", payload: { outcome } }),
-    onSettled: () => setTestOrder(null),
-    onError: (error) =>
-      toast.add({
-        title: t("failed"),
         description: isApiError(error) ? error.message : undefined,
         type: "error",
       }),
@@ -189,44 +148,7 @@ export function PayOnline({
         <p className="text-xs text-muted-foreground">{t("counterToo")}</p>
       </CardContent>
 
-      <Dialog
-        open={!!testOrder}
-        onOpenChange={(o) => {
-          if (!o && !confirmTest.isPending) {
-            const order = testOrder
-            setTestOrder(null)
-            if (order) void finish(order, { kind: "closed" })
-          }
-        }}
-      >
-        <DialogContent className="sm:max-w-sm">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <FlaskConicalIcon className="size-4" />
-              {t("testTitle")}
-            </DialogTitle>
-            <DialogDescription>{t("testHint")}</DialogDescription>
-          </DialogHeader>
-          <p className="text-center font-display text-3xl font-semibold tabular-nums">
-            {testOrder ? f.money(testOrder.amount) : null}
-          </p>
-          <DialogFooter>
-            <Button
-              variant="outline"
-              disabled={confirmTest.isPending}
-              onClick={() => confirmTest.mutate("failure")}
-            >
-              {t("testFail")}
-            </Button>
-            <Button
-              disabled={confirmTest.isPending}
-              onClick={() => confirmTest.mutate("success")}
-            >
-              {t("testPay")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {checkout.dialog}
     </Card>
   )
 }

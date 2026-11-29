@@ -15,6 +15,9 @@ export const DISPATCHED_EVENTS = [
   DOMAIN_EVENTS.PAYMENT_RECEIVED,
   DOMAIN_EVENTS.FEES_DUE_REMINDER,
   DOMAIN_EVENTS.COLLECTION_OPENED,
+  DOMAIN_EVENTS.WALLET_TOPUP,
+  DOMAIN_EVENTS.WALLET_PURCHASE,
+  DOMAIN_EVENTS.WALLET_LOW,
 ] as const;
 
 /**
@@ -110,6 +113,31 @@ export class EventDispatcherService {
         );
         return;
       }
+      case DOMAIN_EVENTS.WALLET_TOPUP:
+      case DOMAIN_EVENTS.WALLET_PURCHASE:
+      case DOMAIN_EVENTS.WALLET_LOW: {
+        const { currency, numerals } = await this.settings.getSection('locale');
+        const money = (n: unknown) =>
+          formatMoney(Number(n), { currency, numerals });
+        const key =
+          event.type === DOMAIN_EVENTS.WALLET_TOPUP
+            ? 'walletTopup'
+            : event.type === DOMAIN_EVENTS.WALLET_PURCHASE
+              ? 'canteenPurchase'
+              : 'walletLow';
+        await this.perStudent(
+          [p.studentId as string],
+          key,
+          (s) => ({
+            student_name: s.fullName,
+            amount: money(p.amount ?? 0),
+            balance: money(p.balance),
+            items: text('items'),
+          }),
+          (studentId) => `/student/canteen?child=${studentId}`,
+        );
+        return;
+      }
       case DOMAIN_EVENTS.FEES_DUE_REMINDER: {
         const { currency, numerals } = await this.settings.getSection('locale');
         await this.perStudent(
@@ -131,7 +159,13 @@ export class EventDispatcherService {
   /** One notification per student to the student's family. */
   private async perStudent(
     studentIds: string[],
-    key: 'resultPublished' | 'feeDue' | 'collectionOpened',
+    key:
+      | 'resultPublished'
+      | 'feeDue'
+      | 'collectionOpened'
+      | 'walletTopup'
+      | 'canteenPurchase'
+      | 'walletLow',
     vars: (s: { fullName: string }) => Record<string, string>,
     link: (studentId: string) => string,
   ): Promise<void> {

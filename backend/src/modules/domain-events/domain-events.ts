@@ -21,6 +21,13 @@ export const DOMAIN_EVENTS = {
    * to pay (or to join, when optional).
    */
   COLLECTION_OPENED: 'collection.opened',
+  /**
+   * Canteen wallet events. Payload: `studentId`, `amount`, `balance`, plus
+   * `items` (purchase) or `channel` (top-up). Families are told.
+   */
+  WALLET_TOPUP: 'wallet.topup',
+  WALLET_PURCHASE: 'wallet.purchase',
+  WALLET_LOW: 'wallet.low',
 } as const;
 
 export type DomainEventType =

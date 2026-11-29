@@ -6,6 +6,9 @@ import {
   IsBoolean,
   IsDefined,
   IsEnum,
+  IsInt,
+  Max,
+  Min,
   IsObject,
   IsOptional,
   IsUUID,
@@ -28,6 +31,19 @@ export class CreatePaymentOrderDto {
   @ArrayMaxSize(100)
   @IsUUID('4', { each: true })
   invoiceIds: string[];
+}
+
+/** Canteen credit, in minor units (₹1 to ₹1,00,000). */
+export class CreateTopupOrderDto {
+  @IsDefined()
+  @IsUUID('4')
+  studentId: string;
+
+  @IsDefined()
+  @IsInt()
+  @Min(100)
+  @Max(10_000_000)
+  amount: number;
 }
 
 /** What checkout handed back (gateway specific; see the adapter). */

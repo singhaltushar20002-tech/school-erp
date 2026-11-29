@@ -54,6 +54,7 @@ import { NoticeModule } from '~/modules/notices/notice.module';
 import { PortalModule } from '~/modules/portal/portal.module';
 import { OnlinePaymentModule } from '~/modules/online-payments/online-payment.module';
 import { CollectionModule } from '~/modules/collections/collection.module';
+import { CanteenModule } from '~/modules/canteen/canteen.module';
 import { ReportsModule } from '~/modules/reports/reports.module';
 import { DataExportModule } from '~/modules/data-export/data-export.module';
 import { CacheModule } from '~/shared/cache';
@@ -176,6 +177,7 @@ import { HostsModule } from '~/shared/hosts/app-hosts';
     PortalModule,
     OnlinePaymentModule,
     CollectionModule,
+    CanteenModule,
     ReportsModule,
     DataExportModule,
     FileModule,

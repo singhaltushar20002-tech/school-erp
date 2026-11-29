@@ -17,6 +17,7 @@ import {
   SettingsIcon,
   ShieldCheckIcon,
   UsersIcon,
+  UtensilsIcon,
   WalletCardsIcon,
   type LucideIcon,
 } from "lucide-react"
@@ -330,6 +331,27 @@ export const NAV: NavCategory[] = [
             id: "approvals",
             href: "/dashboard/fees/approvals",
             permission: "fees:approve_waiver",
+          },
+        ],
+      },
+      {
+        id: "canteen",
+        icon: UtensilsIcon,
+        items: [
+          {
+            id: "canteenCounter",
+            href: "/dashboard/canteen",
+            permission: "canteen:sell",
+          },
+          {
+            id: "canteenWallets",
+            href: "/dashboard/canteen/wallets",
+            permission: "canteen:manage",
+          },
+          {
+            id: "canteenMenu",
+            href: "/dashboard/canteen/menu",
+            permission: "canteen:manage",
           },
         ],
       },

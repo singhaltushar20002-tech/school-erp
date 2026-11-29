@@ -15,6 +15,7 @@ import { lineOutstanding } from '~/modules/fees/domain/fee-math';
 import { InvoiceStatus, PaymentChannel } from '~/modules/fees/enums/fee.enum';
 import { InvoiceService } from '~/modules/fees/services/invoice.service';
 import { PaymentService } from '~/modules/fees/services/payment.service';
+import { WalletService } from '~/modules/canteen/services/wallet.service';
 import { PortalAccessService } from '~/modules/portal/services/portal-access.service';
 import { SettingsService } from '~/modules/settings/services/settings.service';
 import { StudentService } from '~/modules/students/services/student.service';
@@ -68,6 +69,7 @@ export class OnlinePaymentService {
     private readonly access: PortalAccessService,
     private readonly invoices: InvoiceService,
     private readonly payments: PaymentService,
+    private readonly wallets: WalletService,
     private readonly students: StudentService,
     private readonly settings: SettingsService,
     private readonly context: RequestContext,
@@ -148,6 +150,7 @@ export class OnlinePaymentService {
       gatewayPaymentId: null,
       payerUserId: userId,
       lines,
+      studentId: null,
       paymentIds: [],
       excess: 0,
       failureReason: null,
@@ -162,6 +165,53 @@ export class OnlinePaymentService {
       amount,
       currency,
       description: `School fees: ${names}`,
+      customer: { name: null, email: null, phone: null },
+    });
+    await this.orders.patch(order.id, {
+      gatewayOrderId: created.gatewayOrderId,
+    });
+    order.gatewayOrderId = created.gatewayOrderId;
+    return this.view(order, created.checkout);
+  }
+
+  /** Canteen credit for one of the user's children. */
+  async createTopup(
+    studentId: string,
+    amount: number,
+  ): Promise<PaymentOrderView> {
+    const gateway = await this.gatewayForSchool();
+    if (!gateway) {
+      throw new ServiceUnavailableException({
+        message: 'Online payment is not available at this school',
+        code: 'ONLINE_PAYMENTS_OFF',
+      });
+    }
+    const child = await this.access.child(studentId);
+    const { currency } = await this.settings.getSection('locale');
+    const userId = this.context.current().userId;
+    if (!userId) throw new BadRequestException('Sign in to pay');
+    const order = await this.orders.saveNew({
+      purpose: PaymentOrderPurpose.WALLET_TOPUP,
+      status: PaymentOrderStatus.CREATED,
+      amount,
+      currency,
+      gateway: gateway.code,
+      gatewayOrderId: null,
+      gatewayPaymentId: null,
+      payerUserId: userId,
+      lines: [],
+      studentId,
+      paymentIds: [],
+      excess: 0,
+      failureReason: null,
+      paidAt: null,
+    });
+    const created = await gateway.createOrder({
+      orderId: order.id,
+      orgId: order.orgId,
+      amount,
+      currency,
+      description: `Canteen top-up: ${child.name}`,
       customer: { name: null, email: null, phone: null },
     });
     await this.orders.patch(order.id, {
@@ -249,6 +299,21 @@ export class OnlinePaymentService {
           `Order ${order.id}: gateway captured ${outcome.amount}, expected ${order.amount}`,
         );
       }
+      if (order.purpose === PaymentOrderPurpose.WALLET_TOPUP) {
+        // All of what was captured goes on the wallet: nothing to allocate.
+        await this.wallets.creditOnline(
+          order.studentId!,
+          outcome.amount,
+          outcome.gatewayPaymentId,
+        );
+        await this.orders.patch(order.id, {
+          status: PaymentOrderStatus.PAID,
+          gatewayPaymentId: outcome.gatewayPaymentId,
+          failureReason: null,
+          paidAt: new Date(),
+        });
+        return;
+      }
       const { paymentIds, allocated } = await this.allocate(
         order,
         outcome.gatewayPaymentId,
@@ -329,7 +394,12 @@ export class OnlinePaymentService {
     );
     const items = page.items;
     const studentIds = [
-      ...new Set(items.flatMap((o) => o.lines.map((l) => l.studentId))),
+      ...new Set(
+        items.flatMap((o) => [
+          ...o.lines.map((l) => l.studentId),
+          ...(o.studentId ? [o.studentId] : []),
+        ]),
+      ),
     ];
     const names = new Map(
       (await this.students.findManyByIds(studentIds)).map((s) => [
@@ -353,7 +423,13 @@ export class OnlinePaymentService {
         failureReason: o.failureReason,
         createdAt: o.createdAt,
         paidAt: o.paidAt,
-        students: [...new Set(o.lines.map((l) => l.studentId))].map((id) => ({
+        purpose: o.purpose,
+        students: [
+          ...new Set([
+            ...o.lines.map((l) => l.studentId),
+            ...(o.studentId ? [o.studentId] : []),
+          ]),
+        ].map((id) => ({
           id,
           name: names.get(id) ?? '',
         })),

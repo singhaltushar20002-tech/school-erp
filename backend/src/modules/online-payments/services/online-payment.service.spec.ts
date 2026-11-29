@@ -2,6 +2,7 @@ import { fakeTenantDataSource } from '~/tenancy/tenant-datasource.testing';
 import { InvoiceStatus, PaymentChannel } from '~/modules/fees/enums/fee.enum';
 import type { InvoiceService } from '~/modules/fees/services/invoice.service';
 import type { PaymentService } from '~/modules/fees/services/payment.service';
+import type { WalletService } from '~/modules/canteen/services/wallet.service';
 import type { PortalAccessService } from '~/modules/portal/services/portal-access.service';
 import type { SettingsService } from '~/modules/settings/services/settings.service';
 import type { StudentService } from '~/modules/students/services/student.service';
@@ -77,6 +78,9 @@ function setup(opts: { onlinePayments?: boolean } = {}) {
       ),
     ),
   };
+  const wallets = {
+    creditOnline: jest.fn(() => Promise.resolve()),
+  };
   const gateway = new TestGateway();
   const service = new OnlinePaymentService(
     orders as unknown as PaymentOrderRepository,
@@ -86,12 +90,17 @@ function setup(opts: { onlinePayments?: boolean } = {}) {
     } as unknown as GatewayRegistry,
     {
       children: () => Promise.resolve([{ studentId: S1 }, { studentId: S2 }]),
+      child: (id: string) =>
+        [S1, S2].includes(id)
+          ? Promise.resolve({ studentId: id, name: 'Aadhya' })
+          : Promise.reject(new Error('Student not found')),
     } as unknown as PortalAccessService,
     {
       statement: (id: string) =>
         Promise.resolve({ invoices: statements[id] ?? [] }),
     } as unknown as InvoiceService,
     payments as unknown as PaymentService,
+    wallets as unknown as WalletService,
     {
       findManyByIds: () => Promise.resolve([{ fullName: 'Aadhya' }]),
     } as unknown as StudentService,
@@ -108,7 +117,14 @@ function setup(opts: { onlinePayments?: boolean } = {}) {
     } as unknown as RequestContext,
     fakeTenantDataSource(),
   );
-  return { service, orders, payments, statements, saved: () => saved! };
+  return {
+    service,
+    orders,
+    payments,
+    wallets,
+    statements,
+    saved: () => saved!,
+  };
 }
 
 describe('OnlinePaymentService', () => {
@@ -237,5 +253,28 @@ describe('OnlinePaymentService', () => {
     await expect(
       service.verify(order.id, { outcome: 'free money' }),
     ).rejects.toMatchObject({ response: { code: 'PAYMENT_NOT_VERIFIED' } });
+  });
+  it('a canteen top-up credits the wallet with what was captured', async () => {
+    const { service, wallets, payments, saved } = setup();
+    const order = await service.createTopup(S1, 50000);
+    expect(order.amount).toBe(50000);
+    expect(saved().studentId).toBe(S1);
+    expect(saved().lines).toEqual([]);
+    const view = await service.verify(order.id, { outcome: 'success' });
+    expect(view.status).toBe(PaymentOrderStatus.PAID);
+    expect(wallets.creditOnline).toHaveBeenCalledWith(
+      S1,
+      50000,
+      expect.stringMatching(/^test_pay_/),
+    );
+    expect(payments.collect).not.toHaveBeenCalled();
+    // A second confirmation (webhook) doesn't credit twice.
+    await service.settle(order.id, {
+      status: 'paid',
+      gatewayOrderId: saved().gatewayOrderId!,
+      gatewayPaymentId: 'again',
+      amount: 50000,
+    });
+    expect(wallets.creditOnline).toHaveBeenCalledTimes(1);
   });
 });
