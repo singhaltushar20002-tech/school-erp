@@ -1,20 +1,20 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { PaymentGateway } from './payment-gateway';
+import { RazorpayGateway } from './razorpay.gateway';
 import { TestGateway } from './test.gateway';
 
 /**
- * Picks the gateway from `PAYMENT_GATEWAY`. Adding Razorpay: write
- * `RazorpayGateway implements PaymentGateway` in this folder and return it
- * from `build()` for `razorpay` (doc/online-payments.md).
+ * Picks the gateway from `PAYMENT_GATEWAY`. `razorpay` uses the platform
+ * key id, key secret and webhook secret (doc/online-payments.md).
  */
 @Injectable()
 export class GatewayRegistry {
   private readonly logger = new Logger(GatewayRegistry.name);
   private readonly gateway: PaymentGateway | null;
 
-  constructor(config: ConfigService) {
-    const code = config.get<string>('PAYMENT_GATEWAY') ?? 'none';
+  constructor(private readonly config: ConfigService) {
+    const code = this.config.get<string>('PAYMENT_GATEWAY') ?? 'none';
     this.gateway = this.build(code);
   }
 
@@ -22,11 +22,20 @@ export class GatewayRegistry {
     switch (code) {
       case 'test':
         return new TestGateway();
-      case 'razorpay':
-        this.logger.warn(
-          'PAYMENT_GATEWAY=razorpay but the Razorpay adapter is not added yet; online payments are off',
+      case 'razorpay': {
+        const keyId = this.config.get<string>('RAZORPAY_KEY_ID');
+        const keySecret = this.config.get<string>('RAZORPAY_KEY_SECRET');
+        const webhookSecret = this.config.get<string>(
+          'RAZORPAY_WEBHOOK_SECRET',
         );
-        return null;
+        if (!keyId || !keySecret || !webhookSecret) {
+          this.logger.warn(
+            'PAYMENT_GATEWAY=razorpay but the Razorpay keys are missing; online payments are off',
+          );
+          return null;
+        }
+        return new RazorpayGateway(keyId, keySecret, webhookSecret);
+      }
       default:
         return null;
     }

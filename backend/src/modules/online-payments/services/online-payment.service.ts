@@ -155,6 +155,8 @@ export class OnlinePaymentService {
       excess: 0,
       failureReason: null,
       paidAt: null,
+      capturedAmount: null,
+      capturedCurrency: null,
     });
     const names = (await this.students.findManyByIds(studentIds))
       .map((s) => s.fullName)
@@ -205,6 +207,8 @@ export class OnlinePaymentService {
       excess: 0,
       failureReason: null,
       paidAt: null,
+      capturedAmount: null,
+      capturedCurrency: null,
     });
     const created = await gateway.createOrder({
       orderId: order.id,
@@ -239,7 +243,10 @@ export class OnlinePaymentService {
     if (!order || order.payerUserId !== this.context.current().userId) {
       throw new NotFoundException(`Payment "${id}" not found`);
     }
-    if (order.status !== PaymentOrderStatus.CREATED) {
+    if (
+      order.status !== PaymentOrderStatus.CREATED &&
+      order.status !== PaymentOrderStatus.FAILED
+    ) {
       return this.view(order, null);
     }
     const gateway = this.gateways.get(order.gateway);
@@ -276,14 +283,27 @@ export class OnlinePaymentService {
 
   /**
    * Applies what the gateway said (checkout callback or webhook). Safe to
-   * call any number of times: the order row is locked and only a `created`
-   * order moves. A `failed` order can still become `paid` (a late capture
-   * after the parent gave up), never the other way round.
+   * call any number of times: the order row is locked. A `failed` order
+   * can still become `paid` (a later attempt on the same Razorpay order).
+   * A capture whose amount or currency does not match stays
+   * `needs_review` and is not booked. `paid` and `refunded` do not move.
    */
-  settle(orderId: string, outcome: GatewayOutcome): Promise<void> {
+  settle(
+    orderId: string,
+    outcome: GatewayOutcome,
+    options: { fromReview?: boolean } = {},
+  ): Promise<void> {
     return this.ds.runInTransaction(async () => {
       const order = await this.orders.lock(orderId);
-      if (!order || order.status === PaymentOrderStatus.PAID) return;
+      if (
+        !order ||
+        order.status === PaymentOrderStatus.PAID ||
+        order.status === PaymentOrderStatus.REFUNDED ||
+        (order.status === PaymentOrderStatus.NEEDS_REVIEW &&
+          !options.fromReview)
+      ) {
+        return;
+      }
       if (outcome.status === 'failed') {
         if (order.status === PaymentOrderStatus.CREATED) {
           await this.orders.patch(order.id, {
@@ -293,11 +313,22 @@ export class OnlinePaymentService {
         }
         return;
       }
-      if (outcome.amount !== order.amount) {
-        // Never trust a mismatch: keep it all for the school to look at.
+      const currencyMismatch =
+        outcome.currency != null && outcome.currency !== order.currency;
+      if (outcome.amount !== order.amount || currencyMismatch) {
         this.logger.error(
-          `Order ${order.id}: gateway captured ${outcome.amount}, expected ${order.amount}`,
+          `Order ${order.id}: gateway captured ${outcome.amount} ${outcome.currency ?? order.currency}, expected ${order.amount} ${order.currency}`,
         );
+        await this.orders.patch(order.id, {
+          status: PaymentOrderStatus.NEEDS_REVIEW,
+          gatewayPaymentId: outcome.gatewayPaymentId,
+          capturedAmount: outcome.amount,
+          capturedCurrency: outcome.currency ?? null,
+          failureReason: currencyMismatch
+            ? 'Captured currency does not match the order'
+            : 'Captured amount does not match the order',
+        });
+        return;
       }
       if (order.purpose === PaymentOrderPurpose.WALLET_TOPUP) {
         // All of what was captured goes on the wallet: nothing to allocate.
@@ -309,6 +340,7 @@ export class OnlinePaymentService {
         await this.orders.patch(order.id, {
           status: PaymentOrderStatus.PAID,
           gatewayPaymentId: outcome.gatewayPaymentId,
+          capturedAmount: outcome.amount,
           failureReason: null,
           paidAt: new Date(),
         });
@@ -322,12 +354,122 @@ export class OnlinePaymentService {
       await this.orders.patch(order.id, {
         status: PaymentOrderStatus.PAID,
         gatewayPaymentId: outcome.gatewayPaymentId,
+        capturedAmount: outcome.amount,
         paymentIds,
         excess: outcome.amount - allocated,
         failureReason: null,
         paidAt: new Date(),
       });
     });
+  }
+
+  /**
+   * Books a `needs_review` order whose capture now matches. An amount or
+   * currency mismatch cannot be booked; the school refunds it instead.
+   */
+  async retry(id: string): Promise<PaymentOrderView> {
+    const order = await this.orders.findById(id);
+    if (!order) throw new NotFoundException(`Payment "${id}" not found`);
+    if (order.status !== PaymentOrderStatus.NEEDS_REVIEW) {
+      throw new ConflictException({
+        message: 'Only a payment that needs review can be booked again',
+        code: 'ORDER_NOT_REVIEWABLE',
+      });
+    }
+    const currencyOff =
+      order.capturedCurrency != null &&
+      order.capturedCurrency !== order.currency;
+    if (
+      order.capturedAmount !== order.amount ||
+      currencyOff ||
+      !order.gatewayPaymentId ||
+      !order.gatewayOrderId
+    ) {
+      throw new ConflictException({
+        message: 'The captured amount does not match; refund it instead',
+        code: 'PAYMENT_AMOUNT_MISMATCH',
+      });
+    }
+    await this.settle(
+      order.id,
+      {
+        status: 'paid',
+        gatewayOrderId: order.gatewayOrderId,
+        gatewayPaymentId: order.gatewayPaymentId,
+        amount: order.capturedAmount,
+        currency: order.currency,
+      },
+      { fromReview: true },
+    );
+    return this.view((await this.orders.findById(order.id))!, null);
+  }
+
+  /**
+   * Sends the capture back to the gateway. A reviewed order has no
+   * receipt. A paid order's receipts are cancelled only after the refund
+   * succeeds; a refused refund leaves them valid.
+   */
+  async refund(id: string, reason: string): Promise<PaymentOrderView> {
+    const order = await this.orders.findById(id);
+    if (!order) throw new NotFoundException(`Payment "${id}" not found`);
+    if (
+      order.status !== PaymentOrderStatus.NEEDS_REVIEW &&
+      order.status !== PaymentOrderStatus.PAID
+    ) {
+      throw new ConflictException({
+        message: 'This payment cannot be refunded',
+        code: 'ORDER_NOT_REFUNDABLE',
+      });
+    }
+    const gateway = this.gateways.get(order.gateway);
+    if (!gateway || !order.gatewayPaymentId) {
+      throw new ServiceUnavailableException({
+        message: 'This payment can no longer be refunded here',
+        code: 'GATEWAY_UNAVAILABLE',
+      });
+    }
+    const amount = order.capturedAmount ?? order.amount;
+    if (
+      order.purpose === PaymentOrderPurpose.WALLET_TOPUP &&
+      order.status === PaymentOrderStatus.PAID &&
+      order.studentId
+    ) {
+      const wallet = await this.wallets.view(order.studentId);
+      if (amount > wallet.balance) {
+        throw new ConflictException({
+          message: 'The wallet no longer holds this top-up',
+          code: 'WALLET_INSUFFICIENT',
+        });
+      }
+    }
+    try {
+      await gateway.refund(order.gatewayPaymentId, amount);
+    } catch (err) {
+      this.logger.error(
+        `Refund of order ${order.id} was refused: ${(err as Error).message}`,
+      );
+      throw new ConflictException({
+        message: 'The gateway refused the refund',
+        code: 'REFUND_FAILED',
+      });
+    }
+    if (order.status === PaymentOrderStatus.PAID) {
+      if (order.purpose === PaymentOrderPurpose.WALLET_TOPUP) {
+        await this.wallets.debitOnline(order.studentId!, amount, reason);
+      } else {
+        for (const paymentId of order.paymentIds) {
+          const receipt = await this.payments.receiptForPayment(paymentId);
+          await this.payments.cancelReceipt(receipt.id, reason, {
+            allowOnline: true,
+          });
+        }
+      }
+    }
+    await this.orders.patch(order.id, {
+      status: PaymentOrderStatus.REFUNDED,
+      failureReason: null,
+    });
+    return this.view((await this.orders.findById(order.id))!, null);
   }
 
   /**
@@ -419,6 +561,8 @@ export class OnlinePaymentService {
         currency: o.currency,
         gateway: o.gateway,
         gatewayPaymentId: o.gatewayPaymentId,
+        capturedAmount: o.capturedAmount,
+        capturedCurrency: o.capturedCurrency,
         excess: o.excess,
         failureReason: o.failureReason,
         createdAt: o.createdAt,

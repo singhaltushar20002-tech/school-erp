@@ -77,9 +77,15 @@ function setup(opts: { onlinePayments?: boolean } = {}) {
         new Map(ids.map((id) => [id, { id: `r-${id}`, number: `R-${id}` }])),
       ),
     ),
+    receiptForPayment: jest.fn((paymentId: string) =>
+      Promise.resolve({ id: `r-${paymentId}`, number: `R-${paymentId}` }),
+    ),
+    cancelReceipt: jest.fn(() => Promise.resolve()),
   };
   const wallets = {
     creditOnline: jest.fn(() => Promise.resolve()),
+    debitOnline: jest.fn(() => Promise.resolve()),
+    view: jest.fn(() => Promise.resolve({ balance: 1_000_000 })),
   };
   const gateway = new TestGateway();
   const service = new OnlinePaymentService(
@@ -122,6 +128,7 @@ function setup(opts: { onlinePayments?: boolean } = {}) {
     orders,
     payments,
     wallets,
+    gateway,
     statements,
     saved: () => saved!,
   };
@@ -276,5 +283,79 @@ describe('OnlinePaymentService', () => {
       amount: 50000,
     });
     expect(wallets.creditOnline).toHaveBeenCalledTimes(1);
+  });
+
+  it('holds a mismatched capture for review and does not collect', async () => {
+    const { service, payments, saved } = setup();
+    await service.create({ studentIds: [S1], invoiceIds: ['inv-1'] });
+    await service.settle('order-1', {
+      status: 'paid',
+      gatewayOrderId: saved().gatewayOrderId!,
+      gatewayPaymentId: 'pay_odd',
+      amount: 1400,
+      currency: 'INR',
+    });
+    expect(saved().status).toBe(PaymentOrderStatus.NEEDS_REVIEW);
+    expect(saved().capturedAmount).toBe(1400);
+    expect(payments.collect).not.toHaveBeenCalled();
+    await service.settle('order-1', {
+      status: 'paid',
+      gatewayOrderId: saved().gatewayOrderId!,
+      gatewayPaymentId: 'pay_later',
+      amount: 1500,
+      currency: 'INR',
+    });
+    expect(payments.collect).not.toHaveBeenCalled();
+    expect(saved().status).toBe(PaymentOrderStatus.NEEDS_REVIEW);
+    expect(saved().gatewayPaymentId).toBe('pay_odd');
+  });
+
+  it('books a reviewed order only once the capture matches', async () => {
+    const { service, payments, saved } = setup();
+    await service.create({ studentIds: [S1], invoiceIds: ['inv-1'] });
+    await service.settle('order-1', {
+      status: 'paid',
+      gatewayOrderId: saved().gatewayOrderId!,
+      gatewayPaymentId: 'pay_odd',
+      amount: 1400,
+    });
+    await expect(service.retry('order-1')).rejects.toMatchObject({
+      response: { code: 'PAYMENT_AMOUNT_MISMATCH' },
+    });
+    saved().capturedAmount = 1500;
+    saved().capturedCurrency = 'INR';
+    await service.retry('order-1');
+    expect(saved().status).toBe(PaymentOrderStatus.PAID);
+    expect(payments.collect).toHaveBeenCalledTimes(1);
+  });
+
+  it('refunds a paid order at the gateway before cancelling receipts', async () => {
+    const { service, payments, gateway, saved } = setup();
+    const refund = jest.spyOn(gateway, 'refund');
+    await service.create({ studentIds: [S1], invoiceIds: ['inv-1'] });
+    await service.verify(saved().id, { outcome: 'success' });
+    const view = await service.refund('order-1', 'Parent asked');
+    expect(view.status).toBe(PaymentOrderStatus.REFUNDED);
+    expect(refund).toHaveBeenCalledWith(
+      saved().gatewayPaymentId,
+      saved().amount,
+    );
+    expect(payments.cancelReceipt).toHaveBeenCalledWith(
+      'r-pay-1',
+      'Parent asked',
+      { allowOnline: true },
+    );
+  });
+
+  it('leaves the receipt when the gateway refuses the refund', async () => {
+    const { service, payments, gateway, saved } = setup();
+    jest.spyOn(gateway, 'refund').mockRejectedValue(new Error('no'));
+    await service.create({ studentIds: [S1], invoiceIds: ['inv-1'] });
+    await service.verify(saved().id, { outcome: 'success' });
+    await expect(
+      service.refund('order-1', 'Parent asked'),
+    ).rejects.toMatchObject({ response: { code: 'REFUND_FAILED' } });
+    expect(payments.cancelReceipt).not.toHaveBeenCalled();
+    expect(saved().status).toBe(PaymentOrderStatus.PAID);
   });
 });

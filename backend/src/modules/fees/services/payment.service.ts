@@ -29,6 +29,7 @@ import type { Payment, Receipt } from '../entities/payment.entity';
 import {
   InvoiceStatus,
   LedgerDirection,
+  PaymentChannel,
   PaymentStatus,
   ReceiptStatus,
 } from '../enums/fee.enum';
@@ -202,8 +203,16 @@ export class PaymentService {
     });
   }
 
-  /** Cancels a receipt: reverses its payment and releases the allocations. */
-  cancelReceipt(id: string, reason: string) {
+  /**
+   * Cancels a receipt: reverses its payment and releases the allocations.
+   * An online receipt is cancelled only by the gateway refund
+   * (`allowOnline`), which runs first and talks to Razorpay.
+   */
+  cancelReceipt(
+    id: string,
+    reason: string,
+    options: { allowOnline?: boolean } = {},
+  ) {
     return this.ds.runInTransaction(async () => {
       const receipt = await this.receiptRepo.findOne({
         where: { id },
@@ -217,6 +226,12 @@ export class PaymentService {
         });
       }
       const payment = await this.paymentRepo.findByIdOrFail(receipt.paymentId);
+      if (payment.channel === PaymentChannel.ONLINE && !options.allowOnline) {
+        throw new ConflictException({
+          message: 'Refund an online receipt from its payment order',
+          code: 'ONLINE_RECEIPT',
+        });
+      }
       const allocations = await this.allocationRepo.find({
         where: { paymentId: payment.id, reversedAt: IsNull() },
       });

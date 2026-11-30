@@ -7,7 +7,9 @@ import {
   IsDefined,
   IsEnum,
   IsInt,
+  IsString,
   Max,
+  MaxLength,
   Min,
   IsObject,
   IsOptional,
@@ -51,6 +53,14 @@ export class VerifyPaymentOrderDto {
   @IsDefined()
   @IsObject()
   payload: Record<string, unknown>;
+}
+
+/** Why an online payment is being sent back to the gateway. */
+export class RefundPaymentOrderDto {
+  @IsDefined()
+  @IsString()
+  @MaxLength(500)
+  reason: string;
 }
 
 export class FilterPaymentOrderDto extends PaginationQueryDto {

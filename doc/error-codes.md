@@ -205,6 +205,7 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | `INVOICE_HAS_PAYMENTS` | Payments are allocated to this invoice: cancel their receipts first |
 | `NOT_ENROLLED` | The student is not enrolled in the current session |
 | `NOT_PENDING` | The adjustment is ${adjustment.status} |
+| `ONLINE_RECEIPT` | Refund an online receipt from its payment order |
 | `PAYER_REQUIRED` | Give a student or a guardian |
 | `PAYMENT_EXCEEDS_DUE` | Only ${due} is due |
 | `PAYMENT_NOT_ALLOCATED` | Allocate the whole payment |
@@ -318,7 +319,11 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | `INVOICE_NOT_PAYABLE` | Invoice ${invoice.number} has nothing to pay |
 | `NOTHING_DUE` | Nothing is due on these invoices |
 | `ONLINE_PAYMENTS_OFF` | Online payment is not available at this school |
+| `ORDER_NOT_REFUNDABLE` | This payment cannot be refunded |
+| `ORDER_NOT_REVIEWABLE` | Only a payment that needs review can be booked again |
+| `PAYMENT_AMOUNT_MISMATCH` | The captured amount does not match; refund it instead |
 | `PAYMENT_NOT_VERIFIED` | The payment could not be verified |
+| `REFUND_FAILED` | The gateway refused the refund |
 
 ## organizations
 
