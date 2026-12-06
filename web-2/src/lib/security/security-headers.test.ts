@@ -21,13 +21,25 @@ describe("contentSecurityPolicy", () => {
     expect(csp).toContain("upgrade-insecure-requests")
   })
 
+  it("lets Razorpay's checkout load, frame and call its API, and no one else", () => {
+    const csp = contentSecurityPolicy("abc", production)
+    const directive = (name: string) =>
+      csp.split("; ").find((d) => d.startsWith(`${name} `)) ?? ""
+    expect(directive("frame-src")).toBe(
+      "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com"
+    )
+    expect(directive("connect-src")).toContain("https://api.razorpay.com")
+    expect(directive("connect-src")).not.toContain("*")
+    expect(directive("script-src")).toContain("https://checkout.razorpay.com")
+  })
+
   it("allows what next dev needs, and plain HTTP when not HTTPS-only", () => {
     const csp = contentSecurityPolicy("abc", {
       httpsOnly: false,
       development: true,
     })
     expect(csp).toContain("'unsafe-eval'")
-    expect(csp).toContain("connect-src 'self' ws:")
+    expect(csp).toMatch(/connect-src 'self' [^;]* ws:/)
     expect(csp).toContain("img-src 'self' data: blob: https: http:")
     expect(csp).not.toContain("upgrade-insecure-requests")
   })

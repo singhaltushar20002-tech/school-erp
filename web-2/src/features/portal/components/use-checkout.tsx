@@ -1,6 +1,6 @@
 "use client"
 
-import { useMutation } from "@tanstack/react-query"
+import { useMutation, useQuery } from "@tanstack/react-query"
 import { FlaskConicalIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useState, type ReactNode } from "react"
@@ -15,6 +15,7 @@ import {
   DialogTitle,
 } from "~/components/ui/dialog"
 import { toast } from "~/components/ui/toast"
+import { displaySettingsQuery } from "~/features/settings/api"
 import { useSchoolFormat } from "~/features/settings/use-school-format"
 import { isApiError } from "~/lib/api/errors"
 
@@ -33,6 +34,7 @@ export function useCheckout(
   const t = useTranslations("portal.pay")
   const f = useSchoolFormat()
   const [testOrder, setTestOrder] = useState<PaymentOrder | null>(null)
+  const school = useQuery(displaySettingsQuery()).data
 
   async function finish(order: PaymentOrder, result: CheckoutResult) {
     if (result.kind === "closed") {
@@ -48,7 +50,14 @@ export function useCheckout(
       return
     }
     if (order.gateway === "razorpay") {
-      await finish(order, await razorpayCheckout(order.checkout ?? {}))
+      await finish(
+        order,
+        await razorpayCheckout(order.checkout ?? {}, {
+          name: school?.name,
+          color: school?.colors.primary,
+          logoUrl: school?.logoUrl,
+        })
+      )
       return
     }
     throw new Error(`Unknown gateway ${order.gateway}`)
