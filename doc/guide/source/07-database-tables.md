@@ -35,7 +35,7 @@ Jump to a module: [academic-years](#academic-years) · [attendance](#attendance)
 
 ### `academic_years`
 
-School data (has `org_id`, row-level security). Entity `AcademicYear` in [`backend/src/modules/academic-years/entities/academic-year.entity.ts`](../../backend/src/modules/academic-years/entities/academic-year.entity.ts).
+School data (has `org_id`, row-level security). Entity `AcademicYear` in [`backend/src/modules/academic-years/entities/academic-year.entity.ts`](../../../backend/src/modules/academic-years/entities/academic-year.entity.ts).
 
 | Column | Type | Null? | Links to |
 | --- | --- | --- | --- |
@@ -56,7 +56,7 @@ School data (has `org_id`, row-level security). Entity `AcademicYear` in [`backe
 
 ### `attendance_corrections`
 
-School data (has `org_id`, row-level security). Entity `AttendanceCorrection` in [`backend/src/modules/attendance/entities/attendance-correction.entity.ts`](../../backend/src/modules/attendance/entities/attendance-correction.entity.ts).
+School data (has `org_id`, row-level security). Entity `AttendanceCorrection` in [`backend/src/modules/attendance/entities/attendance-correction.entity.ts`](../../../backend/src/modules/attendance/entities/attendance-correction.entity.ts).
 
 > A change to a submitted record (PRD 6.7 corrections): the original status, the new one, who, when and why. Never edited or deleted.
 
@@ -74,7 +74,7 @@ School data (has `org_id`, row-level security). Entity `AttendanceCorrection` in
 
 ### `attendance_records`
 
-School data (has `org_id`, row-level security). Entity `AttendanceRecord` in [`backend/src/modules/attendance/entities/attendance-record.entity.ts`](../../backend/src/modules/attendance/entities/attendance-record.entity.ts).
+School data (has `org_id`, row-level security). Entity `AttendanceRecord` in [`backend/src/modules/attendance/entities/attendance-record.entity.ts`](../../../backend/src/modules/attendance/entities/attendance-record.entity.ts).
 
 > One student's status in a register.
 
@@ -92,7 +92,7 @@ School data (has `org_id`, row-level security). Entity `AttendanceRecord` in [`b
 
 ### `attendance_registers`
 
-School data (has `org_id`, row-level security). Entity `AttendanceRegister` in [`backend/src/modules/attendance/entities/attendance-register.entity.ts`](../../backend/src/modules/attendance/entities/attendance-register.entity.ts).
+School data (has `org_id`, row-level security). Entity `AttendanceRegister` in [`backend/src/modules/attendance/entities/attendance-register.entity.ts`](../../../backend/src/modules/attendance/entities/attendance-register.entity.ts).
 
 > One section's attendance for one day (or one period of it, in period mode). It exists once submitted; its records hold every student's status.
 
@@ -111,7 +111,7 @@ School data (has `org_id`, row-level security). Entity `AttendanceRegister` in [
 
 ### `attendance_statuses`
 
-School data (has `org_id`, row-level security). Entity `AttendanceStatus` in [`backend/src/modules/attendance/entities/attendance-status.entity.ts`](../../backend/src/modules/attendance/entities/attendance-status.entity.ts).
+School data (has `org_id`, row-level security). Entity `AttendanceStatus` in [`backend/src/modules/attendance/entities/attendance-status.entity.ts`](../../../backend/src/modules/attendance/entities/attendance-status.entity.ts).
 
 > A school's own attendance status (PRD 6.7 "custom statuses"), e.g. "Sick". `countsAs` folds it into the counts and percentages. The five system statuses are code-defined (`SYSTEM_STATUSES`) and not stored.
 
@@ -131,7 +131,7 @@ School data (has `org_id`, row-level security). Entity `AttendanceStatus` in [`b
 
 ### `student_leave_requests`
 
-School data (has `org_id`, row-level security). Entity `StudentLeaveRequest` in [`backend/src/modules/attendance/entities/student-leave-request.entity.ts`](../../backend/src/modules/attendance/entities/student-leave-request.entity.ts).
+School data (has `org_id`, row-level security). Entity `StudentLeaveRequest` in [`backend/src/modules/attendance/entities/student-leave-request.entity.ts`](../../../backend/src/modules/attendance/entities/student-leave-request.entity.ts).
 
 > A guardian's request for a student's leave (PRD 6.7), approved or rejected by the class teacher. Approved days show as Leave in the registers.
 
@@ -157,7 +157,7 @@ School data (has `org_id`, row-level security). Entity `StudentLeaveRequest` in 
 
 ### `audit_logs`
 
-School data (has `org_id`, row-level security). Entity `AuditLog` in [`backend/src/modules/audit/entities/audit-log.entity.ts`](../../backend/src/modules/audit/entities/audit-log.entity.ts).
+School data (has `org_id`, row-level security). Entity `AuditLog` in [`backend/src/modules/audit/entities/audit-log.entity.ts`](../../../backend/src/modules/audit/entities/audit-log.entity.ts).
 
 > Append-only record of a security-relevant action inside one school: sign-ins, permission and role changes, and later financial records, mark changes, attendance corrections and exports (PRD 6.3, 8.1). The app role may only SELECT and INSERT here, so rows can't be edited or removed from the app. Actor and entity ids are plain columns (no foreign keys), so a row outlives the user or record it mentions; it goes only with its school.
 
@@ -181,7 +181,7 @@ School data (has `org_id`, row-level security). Entity `AuditLog` in [`backend/s
 
 ### `platform_audit_logs`
 
-Platform table (shared by all schools). Entity `PlatformAuditLog` in [`backend/src/modules/audit/entities/platform-audit-log.entity.ts`](../../backend/src/modules/audit/entities/platform-audit-log.entity.ts).
+Platform table (shared by all schools). Entity `PlatformAuditLog` in [`backend/src/modules/audit/entities/platform-audit-log.entity.ts`](../../../backend/src/modules/audit/entities/platform-audit-log.entity.ts).
 
 > The platform's audit log: platform-admin actions (schools, plans, memberships) and sign-in events of the platform realm, which happen before any school is involved. Same shape as `audit_logs`; `org_id` names the school concerned, if any, without a foreign key so the row survives the school's deletion. Root connection only: no RLS, no app-role grant.
 
@@ -207,7 +207,7 @@ Platform table (shared by all schools). Entity `PlatformAuditLog` in [`backend/s
 
 ### `auth_tokens`
 
-Platform table (shared by all schools). Entity `AuthToken` in [`backend/src/modules/auth/entities/auth-token.entity.ts`](../../backend/src/modules/auth/entities/auth-token.entity.ts).
+Platform table (shared by all schools). Entity `AuthToken` in [`backend/src/modules/auth/entities/auth-token.entity.ts`](../../../backend/src/modules/auth/entities/auth-token.entity.ts).
 
 > One-time auth token for a (global) user — email verification, password reset, org activation or cross-host sign-in, distinguished by {@link type}. `orgId` is the organization that may redeem the token: null for platform tokens, set for tokens redeemed inside a school (including handoff codes the platform issues for a school), so each realm only redeems its own. The raw token is never stored, only its sha256 hash. Single-use (`usedAt`) and time-limited (`expiresAt`).
 
@@ -224,7 +224,7 @@ Platform table (shared by all schools). Entity `AuthToken` in [`backend/src/modu
 
 ### `oauth_states`
 
-Platform table (shared by all schools). Entity `OAuthState` in [`backend/src/modules/auth/entities/oauth-state.entity.ts`](../../backend/src/modules/auth/entities/oauth-state.entity.ts).
+Platform table (shared by all schools). Entity `OAuthState` in [`backend/src/modules/auth/entities/oauth-state.entity.ts`](../../../backend/src/modules/auth/entities/oauth-state.entity.ts).
 
 > One Google sign-in in flight (doc/domains-and-routing.md 5a): single use, 10 minutes. Holds the PKCE verifier and nonce, where to return and for which school; `user_id` binds a `link` to the signed-in account. Only the state's hash is stored. Root connection only.
 
@@ -244,7 +244,7 @@ Platform table (shared by all schools). Entity `OAuthState` in [`backend/src/mod
 
 ### `user_identities`
 
-Platform table (shared by all schools). Entity `UserIdentity` in [`backend/src/modules/auth/entities/user-identity.entity.ts`](../../backend/src/modules/auth/entities/user-identity.entity.ts).
+Platform table (shared by all schools). Entity `UserIdentity` in [`backend/src/modules/auth/entities/user-identity.entity.ts`](../../../backend/src/modules/auth/entities/user-identity.entity.ts).
 
 > An external identity linked to a global account (Google sign-in, doc/domains-and-routing.md 5a). Only the provider's subject id and email are kept, never its tokens. Identity data: root connection only, no RLS, no app-role grant.
 
@@ -260,7 +260,7 @@ Platform table (shared by all schools). Entity `UserIdentity` in [`backend/src/m
 
 ### `user_sessions`
 
-Platform table (shared by all schools). Entity `UserSession` in [`backend/src/modules/auth/entities/user-session.entity.ts`](../../backend/src/modules/auth/entities/user-session.entity.ts).
+Platform table (shared by all schools). Entity `UserSession` in [`backend/src/modules/auth/entities/user-session.entity.ts`](../../../backend/src/modules/auth/entities/user-session.entity.ts).
 
 > One refresh token. A sign-in starts a family; every refresh revokes the current row and adds the next one to the same family. Presenting a revoked token means it was stolen or replayed, so the whole family is revoked. Access tokens carry the family id as `sid`, so revoking a family also ends its access tokens (within the strategies' cache window).  * `orgId` is the school the session belongs to (null for the platform); a session is only refreshable there.
 
@@ -282,7 +282,7 @@ Platform table (shared by all schools). Entity `UserSession` in [`backend/src/mo
 
 ### `school_events`
 
-School data (has `org_id`, row-level security). Entity `SchoolEvent` in [`backend/src/modules/calendar/entities/school-event.entity.ts`](../../backend/src/modules/calendar/entities/school-event.entity.ts).
+School data (has `org_id`, row-level security). Entity `SchoolEvent` in [`backend/src/modules/calendar/entities/school-event.entity.ts`](../../../backend/src/modules/calendar/entities/school-event.entity.ts).
 
 > Something on the term calendar that isn't a holiday or an exam: a parent-teacher meeting, annual day, sports day, a staff meeting. For the whole school or some classes; staff-only events stay off the portal.
 
@@ -305,7 +305,7 @@ School data (has `org_id`, row-level security). Entity `SchoolEvent` in [`backen
 
 ### `canteen_items`
 
-School data (has `org_id`, row-level security). Entity `CanteenItem` in [`backend/src/modules/canteen/entities/canteen.entity.ts`](../../backend/src/modules/canteen/entities/canteen.entity.ts).
+School data (has `org_id`, row-level security). Entity `CanteenItem` in [`backend/src/modules/canteen/entities/canteen.entity.ts`](../../../backend/src/modules/canteen/entities/canteen.entity.ts).
 
 > The canteen's menu: quick buttons at the counter.
 
@@ -322,7 +322,7 @@ School data (has `org_id`, row-level security). Entity `CanteenItem` in [`backen
 
 ### `wallet_transactions`
 
-School data (has `org_id`, row-level security). Entity `WalletTransaction` in [`backend/src/modules/canteen/entities/canteen.entity.ts`](../../backend/src/modules/canteen/entities/canteen.entity.ts).
+School data (has `org_id`, row-level security). Entity `WalletTransaction` in [`backend/src/modules/canteen/entities/canteen.entity.ts`](../../../backend/src/modules/canteen/entities/canteen.entity.ts).
 
 > One change to a wallet. Never edited: a mistake is reversed.
 
@@ -345,7 +345,7 @@ School data (has `org_id`, row-level security). Entity `WalletTransaction` in [`
 
 ### `wallets`
 
-School data (has `org_id`, row-level security). Entity `Wallet` in [`backend/src/modules/canteen/entities/canteen.entity.ts`](../../backend/src/modules/canteen/entities/canteen.entity.ts).
+School data (has `org_id`, row-level security). Entity `Wallet` in [`backend/src/modules/canteen/entities/canteen.entity.ts`](../../../backend/src/modules/canteen/entities/canteen.entity.ts).
 
 > A student's canteen credit (Phase 3 of doc/online-payments.md). Families top it up; the canteen charges it. The balance never goes below zero and every change is a `wallet_transactions` row with the balance after.
 
@@ -365,7 +365,7 @@ School data (has `org_id`, row-level security). Entity `Wallet` in [`backend/src
 
 ### `certificates`
 
-School data (has `org_id`, row-level security). Entity `Certificate` in [`backend/src/modules/certificates/entities/certificate.entity.ts`](../../backend/src/modules/certificates/entities/certificate.entity.ts).
+School data (has `org_id`, row-level security). Entity `Certificate` in [`backend/src/modules/certificates/entities/certificate.entity.ts`](../../../backend/src/modules/certificates/entities/certificate.entity.ts).
 
 > A TC, testimonial, character or study certificate (PRD 6.6). Its serial comes from `numbering.certificate`; the QR code holds `verify_token`, which `GET /public/certificates/verify/:token` answers from any host.
 
@@ -391,7 +391,7 @@ School data (has `org_id`, row-level security). Entity `Certificate` in [`backen
 
 ### `class_subject_components`
 
-School data (has `org_id`, row-level security). Entity `ClassSubjectComponent` in [`backend/src/modules/class-curriculum/entities/class-subject-component.entity.ts`](../../backend/src/modules/class-curriculum/entities/class-subject-component.entity.ts).
+School data (has `org_id`, row-level security). Entity `ClassSubjectComponent` in [`backend/src/modules/class-curriculum/entities/class-subject-component.entity.ts`](../../../backend/src/modules/class-curriculum/entities/class-subject-component.entity.ts).
 
 > One assessed part of a class subject, with its own full and pass marks.
 
@@ -409,7 +409,7 @@ School data (has `org_id`, row-level security). Entity `ClassSubjectComponent` i
 
 ### `class_subject_groups`
 
-School data (has `org_id`, row-level security). Entity `ClassSubjectGroup` in [`backend/src/modules/class-curriculum/entities/class-subject-group.entity.ts`](../../backend/src/modules/class-curriculum/entities/class-subject-group.entity.ts).
+School data (has `org_id`, row-level security). Entity `ClassSubjectGroup` in [`backend/src/modules/class-curriculum/entities/class-subject-group.entity.ts`](../../../backend/src/modules/class-curriculum/entities/class-subject-group.entity.ts).
 
 > A subject group made available to a class in a given academic year.
 
@@ -425,7 +425,7 @@ School data (has `org_id`, row-level security). Entity `ClassSubjectGroup` in [`
 
 ### `class_subjects`
 
-School data (has `org_id`, row-level security). Entity `ClassSubject` in [`backend/src/modules/class-curriculum/entities/class-subject.entity.ts`](../../backend/src/modules/class-curriculum/entities/class-subject.entity.ts).
+School data (has `org_id`, row-level security). Entity `ClassSubject` in [`backend/src/modules/class-curriculum/entities/class-subject.entity.ts`](../../../backend/src/modules/class-curriculum/entities/class-subject.entity.ts).
 
 > A subject offered to a class in a given academic year.
 
@@ -448,7 +448,7 @@ School data (has `org_id`, row-level security). Entity `ClassSubject` in [`backe
 
 ### `classes`
 
-School data (has `org_id`, row-level security). Entity `Class` in [`backend/src/modules/classes/entities/class.entity.ts`](../../backend/src/modules/classes/entities/class.entity.ts).
+School data (has `org_id`, row-level security). Entity `Class` in [`backend/src/modules/classes/entities/class.entity.ts`](../../../backend/src/modules/classes/entities/class.entity.ts).
 
 > A permanent class (grade); its sections are per session.
 
@@ -468,7 +468,7 @@ School data (has `org_id`, row-level security). Entity `Class` in [`backend/src/
 
 ### `collection_members`
 
-School data (has `org_id`, row-level security). Entity `CollectionMember` in [`backend/src/modules/collections/entities/collection.entity.ts`](../../backend/src/modules/collections/entities/collection.entity.ts).
+School data (has `org_id`, row-level security). Entity `CollectionMember` in [`backend/src/modules/collections/entities/collection.entity.ts`](../../../backend/src/modules/collections/entities/collection.entity.ts).
 
 > One student of a collection's audience and where they stand.
 
@@ -488,7 +488,7 @@ School data (has `org_id`, row-level security). Entity `CollectionMember` in [`b
 
 ### `collections`
 
-School data (has `org_id`, row-level security). Entity `Collection` in [`backend/src/modules/collections/entities/collection.entity.ts`](../../backend/src/modules/collections/entities/collection.entity.ts).
+School data (has `org_id`, row-level security). Entity `Collection` in [`backend/src/modules/collections/entities/collection.entity.ts`](../../../backend/src/modules/collections/entities/collection.entity.ts).
 
 > Money for something beyond the regular fee (Phase 2 of doc/online-payments.md): a trip, an event, an activity. Opening it bills the chosen sections through ordinary ad hoc invoices, so counter collection, online payment, receipts and reminders all work unchanged.
 
@@ -514,7 +514,7 @@ School data (has `org_id`, row-level security). Entity `Collection` in [`backend
 
 ### `departments`
 
-School data (has `org_id`, row-level security). Entity `Department` in [`backend/src/modules/departments/entities/department.entity.ts`](../../backend/src/modules/departments/entities/department.entity.ts).
+School data (has `org_id`, row-level security). Entity `Department` in [`backend/src/modules/departments/entities/department.entity.ts`](../../../backend/src/modules/departments/entities/department.entity.ts).
 
 | Column | Type | Null? | Links to |
 | --- | --- | --- | --- |
@@ -531,7 +531,7 @@ School data (has `org_id`, row-level security). Entity `Department` in [`backend
 
 ### `designations`
 
-School data (has `org_id`, row-level security). Entity `Designation` in [`backend/src/modules/designations/entities/designation.entity.ts`](../../backend/src/modules/designations/entities/designation.entity.ts).
+School data (has `org_id`, row-level security). Entity `Designation` in [`backend/src/modules/designations/entities/designation.entity.ts`](../../../backend/src/modules/designations/entities/designation.entity.ts).
 
 | Column | Type | Null? | Links to |
 | --- | --- | --- | --- |
@@ -548,7 +548,7 @@ School data (has `org_id`, row-level security). Entity `Designation` in [`backen
 
 ### `domain_events`
 
-School data (has `org_id`, row-level security). Entity `DomainEvent` in [`backend/src/modules/domain-events/entities/domain-event.entity.ts`](../../backend/src/modules/domain-events/entities/domain-event.entity.ts).
+School data (has `org_id`, row-level security). Entity `DomainEvent` in [`backend/src/modules/domain-events/entities/domain-event.entity.ts`](../../../backend/src/modules/domain-events/entities/domain-event.entity.ts).
 
 > Something that happened in a school, written in the same transaction as the change (an outbox): later jobs act on it, such as the Phase 1b absentee alerts reading `attendance.submitted`. Nothing reads them yet.
 
@@ -565,7 +565,7 @@ School data (has `org_id`, row-level security). Entity `DomainEvent` in [`backen
 
 ### `employees`
 
-School data (has `org_id`, row-level security). Entity `Employee` in [`backend/src/modules/employees/entities/employee.entity.ts`](../../backend/src/modules/employees/entities/employee.entity.ts).
+School data (has `org_id`, row-level security). Entity `Employee` in [`backend/src/modules/employees/entities/employee.entity.ts`](../../../backend/src/modules/employees/entities/employee.entity.ts).
 
 > A staff directory entry (PRD 6.4), linked to the person's school membership through `user_id` once they are invited.
 
@@ -599,7 +599,7 @@ School data (has `org_id`, row-level security). Entity `Employee` in [`backend/s
 
 ### `enquiries`
 
-School data (has `org_id`, row-level security). Entity `Enquiry` in [`backend/src/modules/enquiries/entities/enquiry.entity.ts`](../../backend/src/modules/enquiries/entities/enquiry.entity.ts).
+School data (has `org_id`, row-level security). Entity `Enquiry` in [`backend/src/modules/enquiries/entities/enquiry.entity.ts`](../../../backend/src/modules/enquiries/entities/enquiry.entity.ts).
 
 > An admission enquiry from a family, followed up through visits until the child is admitted (then it points at the new student) or the family is lost.
 
@@ -629,7 +629,7 @@ School data (has `org_id`, row-level security). Entity `Enquiry` in [`backend/sr
 
 ### `enrollment_changes`
 
-School data (has `org_id`, row-level security). Entity `EnrollmentChange` in [`backend/src/modules/enrollments/entities/enrollment-change.entity.ts`](../../backend/src/modules/enrollments/entities/enrollment-change.entity.ts).
+School data (has `org_id`, row-level security). Entity `EnrollmentChange` in [`backend/src/modules/enrollments/entities/enrollment-change.entity.ts`](../../../backend/src/modules/enrollments/entities/enrollment-change.entity.ts).
 
 > A transfer between sections (or shifts) of the same class (PRD 6.6).
 
@@ -648,7 +648,7 @@ School data (has `org_id`, row-level security). Entity `EnrollmentChange` in [`b
 
 ### `student_enrollments`
 
-School data (has `org_id`, row-level security). Entity `StudentEnrollment` in [`backend/src/modules/enrollments/entities/student-enrollment.entity.ts`](../../backend/src/modules/enrollments/entities/student-enrollment.entity.ts).
+School data (has `org_id`, row-level security). Entity `StudentEnrollment` in [`backend/src/modules/enrollments/entities/student-enrollment.entity.ts`](../../../backend/src/modules/enrollments/entities/student-enrollment.entity.ts).
 
 > A student's placement (class + section) for one academic year.
 
@@ -668,7 +668,7 @@ School data (has `org_id`, row-level security). Entity `StudentEnrollment` in [`
 
 ### `student_subjects`
 
-School data (has `org_id`, row-level security). Entity `StudentSubject` in [`backend/src/modules/enrollments/entities/student-subject.entity.ts`](../../backend/src/modules/enrollments/entities/student-subject.entity.ts).
+School data (has `org_id`, row-level security). Entity `StudentSubject` in [`backend/src/modules/enrollments/entities/student-subject.entity.ts`](../../../backend/src/modules/enrollments/entities/student-subject.entity.ts).
 
 > A subject (optional, 4th or elective) chosen by an enrolled student.
 
@@ -685,7 +685,7 @@ School data (has `org_id`, row-level security). Entity `StudentSubject` in [`bac
 
 ### `exam_subject_components`
 
-School data (has `org_id`, row-level security). Entity `ExamSubjectComponent` in [`backend/src/modules/exams/entities/exam-subject-component.entity.ts`](../../backend/src/modules/exams/entities/exam-subject-component.entity.ts).
+School data (has `org_id`, row-level security). Entity `ExamSubjectComponent` in [`backend/src/modules/exams/entities/exam-subject-component.entity.ts`](../../../backend/src/modules/exams/entities/exam-subject-component.entity.ts).
 
 > One assessed part of an exam subject (CQ, MCQ, practical, …).
 
@@ -701,7 +701,7 @@ School data (has `org_id`, row-level security). Entity `ExamSubjectComponent` in
 
 ### `exam_subjects`
 
-School data (has `org_id`, row-level security). Entity `ExamSubject` in [`backend/src/modules/exams/entities/exam-subject.entity.ts`](../../backend/src/modules/exams/entities/exam-subject.entity.ts).
+School data (has `org_id`, row-level security). Entity `ExamSubject` in [`backend/src/modules/exams/entities/exam-subject.entity.ts`](../../../backend/src/modules/exams/entities/exam-subject.entity.ts).
 
 > A class subject sat in an exam, with this exam's full and pass marks. Copied from the class subject when attached; editable until marks exist.
 
@@ -720,7 +720,7 @@ School data (has `org_id`, row-level security). Entity `ExamSubject` in [`backen
 
 ### `exam_types`
 
-School data (has `org_id`, row-level security). Entity `ExamType` in [`backend/src/modules/exams/entities/exam-type.entity.ts`](../../backend/src/modules/exams/entities/exam-type.entity.ts).
+School data (has `org_id`, row-level security). Entity `ExamType` in [`backend/src/modules/exams/entities/exam-type.entity.ts`](../../../backend/src/modules/exams/entities/exam-type.entity.ts).
 
 > A kind of exam (class test, half-yearly, annual, …) with its usual weight.
 
@@ -736,7 +736,7 @@ School data (has `org_id`, row-level security). Entity `ExamType` in [`backend/s
 
 ### `exams`
 
-School data (has `org_id`, row-level security). Entity `Exam` in [`backend/src/modules/exams/entities/exam.entity.ts`](../../backend/src/modules/exams/entities/exam.entity.ts).
+School data (has `org_id`, row-level security). Entity `Exam` in [`backend/src/modules/exams/entities/exam.entity.ts`](../../../backend/src/modules/exams/entities/exam.entity.ts).
 
 > An exam of a session (PRD 6.9), sat by the classes of its subjects.
 
@@ -757,7 +757,7 @@ School data (has `org_id`, row-level security). Entity `Exam` in [`backend/src/m
 
 ### `mark_sheets`
 
-School data (has `org_id`, row-level security). Entity `MarkSheet` in [`backend/src/modules/exams/entities/mark-sheet.entity.ts`](../../backend/src/modules/exams/entities/mark-sheet.entity.ts).
+School data (has `org_id`, row-level security). Entity `MarkSheet` in [`backend/src/modules/exams/entities/mark-sheet.entity.ts`](../../../backend/src/modules/exams/entities/mark-sheet.entity.ts).
 
 > One exam subject's marks for one section, and where they are in the workflow.
 
@@ -784,7 +784,7 @@ School data (has `org_id`, row-level security). Entity `MarkSheet` in [`backend/
 
 ### `marks`
 
-School data (has `org_id`, row-level security). Entity `Mark` in [`backend/src/modules/exams/entities/mark.entity.ts`](../../backend/src/modules/exams/entities/mark.entity.ts).
+School data (has `org_id`, row-level security). Entity `Mark` in [`backend/src/modules/exams/entities/mark.entity.ts`](../../../backend/src/modules/exams/entities/mark.entity.ts).
 
 > One student's mark in one component of a mark sheet.
 
@@ -803,7 +803,7 @@ School data (has `org_id`, row-level security). Entity `Mark` in [`backend/src/m
 
 ### `result_definitions`
 
-School data (has `org_id`, row-level security). Entity `ResultDefinition` in [`backend/src/modules/exams/entities/result-definition.entity.ts`](../../backend/src/modules/exams/entities/result-definition.entity.ts).
+School data (has `org_id`, row-level security). Entity `ResultDefinition` in [`backend/src/modules/exams/entities/result-definition.entity.ts`](../../../backend/src/modules/exams/entities/result-definition.entity.ts).
 
 > Which exams make up a class's result, and with what weights: one exam (made automatically when the exam opens, `examId` set) or a combined session result such as 30% half-yearly + 70% annual. Results are tabulated and published per definition.
 
@@ -824,7 +824,7 @@ School data (has `org_id`, row-level security). Entity `ResultDefinition` in [`b
 
 ### `result_subjects`
 
-School data (has `org_id`, row-level security). Entity `ResultSubject` in [`backend/src/modules/exams/entities/result-subject.entity.ts`](../../backend/src/modules/exams/entities/result-subject.entity.ts).
+School data (has `org_id`, row-level security). Entity `ResultSubject` in [`backend/src/modules/exams/entities/result-subject.entity.ts`](../../../backend/src/modules/exams/entities/result-subject.entity.ts).
 
 > One subject of a student's result.
 
@@ -848,7 +848,7 @@ School data (has `org_id`, row-level security). Entity `ResultSubject` in [`back
 
 ### `results`
 
-School data (has `org_id`, row-level security). Entity `Result` in [`backend/src/modules/exams/entities/result.entity.ts`](../../backend/src/modules/exams/entities/result.entity.ts).
+School data (has `org_id`, row-level security). Entity `Result` in [`backend/src/modules/exams/entities/result.entity.ts`](../../../backend/src/modules/exams/entities/result.entity.ts).
 
 > A student's tabulated result for a definition.
 
@@ -881,7 +881,7 @@ School data (has `org_id`, row-level security). Entity `Result` in [`backend/src
 
 ### `adjustments`
 
-School data (has `org_id`, row-level security). Entity `Adjustment` in [`backend/src/modules/fees/entities/adjustment.entity.ts`](../../backend/src/modules/fees/entities/adjustment.entity.ts).
+School data (has `org_id`, row-level security). Entity `Adjustment` in [`backend/src/modules/fees/entities/adjustment.entity.ts`](../../../backend/src/modules/fees/entities/adjustment.entity.ts).
 
 > A refund, waiver or correction on an invoice line (PRD 6.10). Balances change only once approved; the record stays as the audit trail.
 
@@ -905,7 +905,7 @@ School data (has `org_id`, row-level security). Entity `Adjustment` in [`backend
 
 ### `billing_runs`
 
-School data (has `org_id`, row-level security). Entity `BillingRun` in [`backend/src/modules/fees/entities/billing-run.entity.ts`](../../backend/src/modules/fees/entities/billing-run.entity.ts).
+School data (has `org_id`, row-level security). Entity `BillingRun` in [`backend/src/modules/fees/entities/billing-run.entity.ts`](../../../backend/src/modules/fees/entities/billing-run.entity.ts).
 
 > One invoice generation for a period (the scheduler runs once per period).
 
@@ -924,7 +924,7 @@ School data (has `org_id`, row-level security). Entity `BillingRun` in [`backend
 
 ### `discount_types`
 
-School data (has `org_id`, row-level security). Entity `DiscountType` in [`backend/src/modules/fees/entities/discount.entity.ts`](../../backend/src/modules/fees/entities/discount.entity.ts).
+School data (has `org_id`, row-level security). Entity `DiscountType` in [`backend/src/modules/fees/entities/discount.entity.ts`](../../../backend/src/modules/fees/entities/discount.entity.ts).
 
 > A kind of discount (sibling, merit, staff child, …).
 
@@ -943,7 +943,7 @@ School data (has `org_id`, row-level security). Entity `DiscountType` in [`backe
 
 ### `expense_categories`
 
-School data (has `org_id`, row-level security). Entity `ExpenseCategory` in [`backend/src/modules/fees/entities/ledger.entity.ts`](../../backend/src/modules/fees/entities/ledger.entity.ts).
+School data (has `org_id`, row-level security). Entity `ExpenseCategory` in [`backend/src/modules/fees/entities/ledger.entity.ts`](../../../backend/src/modules/fees/entities/ledger.entity.ts).
 
 > An expense category (utilities, salaries, stationery, …).
 
@@ -957,7 +957,7 @@ School data (has `org_id`, row-level security). Entity `ExpenseCategory` in [`ba
 
 ### `expenses`
 
-School data (has `org_id`, row-level security). Entity `Expense` in [`backend/src/modules/fees/entities/ledger.entity.ts`](../../backend/src/modules/fees/entities/ledger.entity.ts).
+School data (has `org_id`, row-level security). Entity `Expense` in [`backend/src/modules/fees/entities/ledger.entity.ts`](../../../backend/src/modules/fees/entities/ledger.entity.ts).
 
 > A paid expense voucher. Never edited: voiding it writes a reversal.
 
@@ -980,7 +980,7 @@ School data (has `org_id`, row-level security). Entity `Expense` in [`backend/sr
 
 ### `fee_heads`
 
-School data (has `org_id`, row-level security). Entity `FeeHead` in [`backend/src/modules/fees/entities/fee-head.entity.ts`](../../backend/src/modules/fees/entities/fee-head.entity.ts).
+School data (has `org_id`, row-level security). Entity `FeeHead` in [`backend/src/modules/fees/entities/fee-head.entity.ts`](../../../backend/src/modules/fees/entities/fee-head.entity.ts).
 
 > A kind of fee (tuition, admission, exam, …), billed at its frequency.
 
@@ -998,7 +998,7 @@ School data (has `org_id`, row-level security). Entity `FeeHead` in [`backend/sr
 
 ### `fee_structure_items`
 
-School data (has `org_id`, row-level security). Entity `FeeStructureItem` in [`backend/src/modules/fees/entities/fee-structure.entity.ts`](../../backend/src/modules/fees/entities/fee-structure.entity.ts).
+School data (has `org_id`, row-level security). Entity `FeeStructureItem` in [`backend/src/modules/fees/entities/fee-structure.entity.ts`](../../../backend/src/modules/fees/entities/fee-structure.entity.ts).
 
 > One head's amount in a structure.
 
@@ -1014,7 +1014,7 @@ School data (has `org_id`, row-level security). Entity `FeeStructureItem` in [`b
 
 ### `fee_structures`
 
-School data (has `org_id`, row-level security). Entity `FeeStructure` in [`backend/src/modules/fees/entities/fee-structure.entity.ts`](../../backend/src/modules/fees/entities/fee-structure.entity.ts).
+School data (has `org_id`, row-level security). Entity `FeeStructure` in [`backend/src/modules/fees/entities/fee-structure.entity.ts`](../../../backend/src/modules/fees/entities/fee-structure.entity.ts).
 
 > What a class pays in a session (PRD 6.10), optionally only for one group or shift, between effective dates. For each head the most specific structure in effect wins (group and shift over either over neither).
 
@@ -1034,7 +1034,7 @@ School data (has `org_id`, row-level security). Entity `FeeStructure` in [`backe
 
 ### `invoice_lines`
 
-School data (has `org_id`, row-level security). Entity `InvoiceLine` in [`backend/src/modules/fees/entities/invoice.entity.ts`](../../backend/src/modules/fees/entities/invoice.entity.ts).
+School data (has `org_id`, row-level security). Entity `InvoiceLine` in [`backend/src/modules/fees/entities/invoice.entity.ts`](../../../backend/src/modules/fees/entities/invoice.entity.ts).
 
 > One charge on an invoice; outstanding = net − adjusted − allocated + refunded.
 
@@ -1062,7 +1062,7 @@ School data (has `org_id`, row-level security). Entity `InvoiceLine` in [`backen
 
 ### `invoices`
 
-School data (has `org_id`, row-level security). Entity `Invoice` in [`backend/src/modules/fees/entities/invoice.entity.ts`](../../backend/src/modules/fees/entities/invoice.entity.ts).
+School data (has `org_id`, row-level security). Entity `Invoice` in [`backend/src/modules/fees/entities/invoice.entity.ts`](../../../backend/src/modules/fees/entities/invoice.entity.ts).
 
 > A student's bill (PRD 6.10). Totals are cached from its lines and only written inside the transaction that changes them (billing, allocation, adjustment); the nightly check recomputes them and reports drift.
 
@@ -1097,7 +1097,7 @@ School data (has `org_id`, row-level security). Entity `Invoice` in [`backend/sr
 
 ### `late_fine_rules`
 
-School data (has `org_id`, row-level security). Entity `LateFineRule` in [`backend/src/modules/fees/entities/late-fine-rule.entity.ts`](../../backend/src/modules/fees/entities/late-fine-rule.entity.ts).
+School data (has `org_id`, row-level security). Entity `LateFineRule` in [`backend/src/modules/fees/entities/late-fine-rule.entity.ts`](../../../backend/src/modules/fees/entities/late-fine-rule.entity.ts).
 
 > A late fine (PRD 6.10): fixed or per day after a grace period.
 
@@ -1117,7 +1117,7 @@ School data (has `org_id`, row-level security). Entity `LateFineRule` in [`backe
 
 ### `ledger_entries`
 
-School data (has `org_id`, row-level security). Entity `LedgerEntry` in [`backend/src/modules/fees/entities/ledger.entity.ts`](../../backend/src/modules/fees/entities/ledger.entity.ts).
+School data (has `org_id`, row-level security). Entity `LedgerEntry` in [`backend/src/modules/fees/entities/ledger.entity.ts`](../../../backend/src/modules/fees/entities/ledger.entity.ts).
 
 > Single-entry cash and bank ledger: one row per money movement, written in the same transaction as the payment, reversal, refund or expense.
 
@@ -1136,7 +1136,7 @@ School data (has `org_id`, row-level security). Entity `LedgerEntry` in [`backen
 
 ### `payment_allocations`
 
-School data (has `org_id`, row-level security). Entity `PaymentAllocation` in [`backend/src/modules/fees/entities/payment.entity.ts`](../../backend/src/modules/fees/entities/payment.entity.ts).
+School data (has `org_id`, row-level security). Entity `PaymentAllocation` in [`backend/src/modules/fees/entities/payment.entity.ts`](../../../backend/src/modules/fees/entities/payment.entity.ts).
 
 > The part of a payment that settles one invoice line.
 
@@ -1153,7 +1153,7 @@ School data (has `org_id`, row-level security). Entity `PaymentAllocation` in [`
 
 ### `payment_reversals`
 
-School data (has `org_id`, row-level security). Entity `PaymentReversal` in [`backend/src/modules/fees/entities/payment.entity.ts`](../../backend/src/modules/fees/entities/payment.entity.ts).
+School data (has `org_id`, row-level security). Entity `PaymentReversal` in [`backend/src/modules/fees/entities/payment.entity.ts`](../../../backend/src/modules/fees/entities/payment.entity.ts).
 
 > Why and by whom a payment was reversed (receipt cancellation).
 
@@ -1170,7 +1170,7 @@ School data (has `org_id`, row-level security). Entity `PaymentReversal` in [`ba
 
 ### `payments`
 
-School data (has `org_id`, row-level security). Entity `Payment` in [`backend/src/modules/fees/entities/payment.entity.ts`](../../backend/src/modules/fees/entities/payment.entity.ts).
+School data (has `org_id`, row-level security). Entity `Payment` in [`backend/src/modules/fees/entities/payment.entity.ts`](../../../backend/src/modules/fees/entities/payment.entity.ts).
 
 > Money received (PRD 6.10). Never edited or deleted: a cancelled receipt reverses it (`payment_reversals`) and releases its allocations.
 
@@ -1191,7 +1191,7 @@ School data (has `org_id`, row-level security). Entity `Payment` in [`backend/sr
 
 ### `receipts`
 
-School data (has `org_id`, row-level security). Entity `Receipt` in [`backend/src/modules/fees/entities/payment.entity.ts`](../../backend/src/modules/fees/entities/payment.entity.ts).
+School data (has `org_id`, row-level security). Entity `Receipt` in [`backend/src/modules/fees/entities/payment.entity.ts`](../../../backend/src/modules/fees/entities/payment.entity.ts).
 
 > The numbered receipt of a payment (gap-free, never reused).
 
@@ -1210,7 +1210,7 @@ School data (has `org_id`, row-level security). Entity `Receipt` in [`backend/sr
 
 ### `student_discounts`
 
-School data (has `org_id`, row-level security). Entity `StudentDiscount` in [`backend/src/modules/fees/entities/discount.entity.ts`](../../backend/src/modules/fees/entities/discount.entity.ts).
+School data (has `org_id`, row-level security). Entity `StudentDiscount` in [`backend/src/modules/fees/entities/discount.entity.ts`](../../../backend/src/modules/fees/entities/discount.entity.ts).
 
 > A discount given to a student for some periods; applies once approved.
 
@@ -1236,7 +1236,7 @@ School data (has `org_id`, row-level security). Entity `StudentDiscount` in [`ba
 
 ### `files`
 
-School data (has `org_id`, row-level security). Entity `StoredFile` in [`backend/src/modules/files/entities/stored-file.entity.ts`](../../backend/src/modules/files/entities/stored-file.entity.ts).
+School data (has `org_id`, row-level security). Entity `StoredFile` in [`backend/src/modules/files/entities/stored-file.entity.ts`](../../../backend/src/modules/files/entities/stored-file.entity.ts).
 
 > Metadata of one object in storage. The bytes live in S3 under `key`; owning records (student photo, document, export job) point at `id`.
 
@@ -1257,7 +1257,7 @@ School data (has `org_id`, row-level security). Entity `StoredFile` in [`backend
 
 ### `geo_districts`
 
-Platform table (shared by all schools). Entity `GeoDistrict` in [`backend/src/modules/geo/entities/geo-district.entity.ts`](../../backend/src/modules/geo/entities/geo-district.entity.ts).
+Platform table (shared by all schools). Entity `GeoDistrict` in [`backend/src/modules/geo/entities/geo-district.entity.ts`](../../../backend/src/modules/geo/entities/geo-district.entity.ts).
 
 > BBS district (platform data, same for every school; seeded from `~/shared/geo`).
 
@@ -1270,7 +1270,7 @@ Platform table (shared by all schools). Entity `GeoDistrict` in [`backend/src/mo
 
 ### `geo_divisions`
 
-Platform table (shared by all schools). Entity `GeoDivision` in [`backend/src/modules/geo/entities/geo-division.entity.ts`](../../backend/src/modules/geo/entities/geo-division.entity.ts).
+Platform table (shared by all schools). Entity `GeoDivision` in [`backend/src/modules/geo/entities/geo-division.entity.ts`](../../../backend/src/modules/geo/entities/geo-division.entity.ts).
 
 > BBS division (platform data, same for every school; seeded from `~/shared/geo`).
 
@@ -1282,7 +1282,7 @@ Platform table (shared by all schools). Entity `GeoDivision` in [`backend/src/mo
 
 ### `geo_upazilas`
 
-Platform table (shared by all schools). Entity `GeoUpazila` in [`backend/src/modules/geo/entities/geo-upazila.entity.ts`](../../backend/src/modules/geo/entities/geo-upazila.entity.ts).
+Platform table (shared by all schools). Entity `GeoUpazila` in [`backend/src/modules/geo/entities/geo-upazila.entity.ts`](../../../backend/src/modules/geo/entities/geo-upazila.entity.ts).
 
 > BBS upazila (platform data, same for every school; seeded from `~/shared/geo`).
 
@@ -1297,7 +1297,7 @@ Platform table (shared by all schools). Entity `GeoUpazila` in [`backend/src/mod
 
 ### `class_grading`
 
-School data (has `org_id`, row-level security). Entity `ClassGrading` in [`backend/src/modules/grading/entities/class-grading.entity.ts`](../../backend/src/modules/grading/entities/class-grading.entity.ts).
+School data (has `org_id`, row-level security). Entity `ClassGrading` in [`backend/src/modules/grading/entities/class-grading.entity.ts`](../../../backend/src/modules/grading/entities/class-grading.entity.ts).
 
 > The grading system a class uses in a session (else the default).
 
@@ -1313,7 +1313,7 @@ School data (has `org_id`, row-level security). Entity `ClassGrading` in [`backe
 
 ### `grade_scale_items`
 
-School data (has `org_id`, row-level security). Entity `GradeScaleItem` in [`backend/src/modules/grading/entities/grade-scale-item.entity.ts`](../../backend/src/modules/grading/entities/grade-scale-item.entity.ts).
+School data (has `org_id`, row-level security). Entity `GradeScaleItem` in [`backend/src/modules/grading/entities/grade-scale-item.entity.ts`](../../../backend/src/modules/grading/entities/grade-scale-item.entity.ts).
 
 > One band of a grade scale, by percentage of full marks (A+ = 80–100).
 
@@ -1331,7 +1331,7 @@ School data (has `org_id`, row-level security). Entity `GradeScaleItem` in [`bac
 
 ### `grading_systems`
 
-School data (has `org_id`, row-level security). Entity `GradingSystem` in [`backend/src/modules/grading/entities/grading-system.entity.ts`](../../backend/src/modules/grading/entities/grading-system.entity.ts).
+School data (has `org_id`, row-level security). Entity `GradingSystem` in [`backend/src/modules/grading/entities/grading-system.entity.ts`](../../../backend/src/modules/grading/entities/grading-system.entity.ts).
 
 > A school's grading system (PRD 6.9): its grade scale (`items`) and the rules the engine applies. Classes use one per session (`class_grading`), or the school's default.
 
@@ -1351,7 +1351,7 @@ School data (has `org_id`, row-level security). Entity `GradingSystem` in [`back
 
 ### `guardians`
 
-School data (has `org_id`, row-level security). Entity `Guardian` in [`backend/src/modules/guardians/entities/guardian.entity.ts`](../../backend/src/modules/guardians/entities/guardian.entity.ts).
+School data (has `org_id`, row-level security). Entity `Guardian` in [`backend/src/modules/guardians/entities/guardian.entity.ts`](../../../backend/src/modules/guardians/entities/guardian.entity.ts).
 
 > A parent or guardian (PRD 6.6); one can be linked to several students. The phone (normalized) is unique in the school and is how imports match an existing guardian. Every guardian gets a portal login (`user_id`).
 
@@ -1374,7 +1374,7 @@ School data (has `org_id`, row-level security). Entity `Guardian` in [`backend/s
 
 ### `student_guardians`
 
-School data (has `org_id`, row-level security). Entity `StudentGuardian` in [`backend/src/modules/guardians/entities/student-guardian.entity.ts`](../../backend/src/modules/guardians/entities/student-guardian.entity.ts).
+School data (has `org_id`, row-level security). Entity `StudentGuardian` in [`backend/src/modules/guardians/entities/student-guardian.entity.ts`](../../../backend/src/modules/guardians/entities/student-guardian.entity.ts).
 
 | Column | Type | Null? | Links to |
 | --- | --- | --- | --- |
@@ -1391,7 +1391,7 @@ School data (has `org_id`, row-level security). Entity `StudentGuardian` in [`ba
 
 ### `holidays`
 
-School data (has `org_id`, row-level security). Entity `Holiday` in [`backend/src/modules/holidays/entities/holiday.entity.ts`](../../backend/src/modules/holidays/entities/holiday.entity.ts).
+School data (has `org_id`, row-level security). Entity `Holiday` in [`backend/src/modules/holidays/entities/holiday.entity.ts`](../../../backend/src/modules/holidays/entities/holiday.entity.ts).
 
 > A day or run of days without classes (PRD 6.7): for the whole school, or only some classes. Attendance can't be taken on them.
 
@@ -1412,7 +1412,7 @@ School data (has `org_id`, row-level security). Entity `Holiday` in [`backend/sr
 
 ### `homework`
 
-School data (has `org_id`, row-level security). Entity `Homework` in [`backend/src/modules/homework/entities/homework.entity.ts`](../../backend/src/modules/homework/entities/homework.entity.ts).
+School data (has `org_id`, row-level security). Entity `Homework` in [`backend/src/modules/homework/entities/homework.entity.ts`](../../../backend/src/modules/homework/entities/homework.entity.ts).
 
 > Homework a subject teacher sets for a section, due on a day.
 
@@ -1433,7 +1433,7 @@ School data (has `org_id`, row-level security). Entity `Homework` in [`backend/s
 
 ### `homework_submissions`
 
-School data (has `org_id`, row-level security). Entity `HomeworkSubmission` in [`backend/src/modules/homework/entities/homework-submission.entity.ts`](../../backend/src/modules/homework/entities/homework-submission.entity.ts).
+School data (has `org_id`, row-level security). Entity `HomeworkSubmission` in [`backend/src/modules/homework/entities/homework-submission.entity.ts`](../../../backend/src/modules/homework/entities/homework-submission.entity.ts).
 
 > A student handed the homework in (no row: not handed in).
 
@@ -1450,7 +1450,7 @@ School data (has `org_id`, row-level security). Entity `HomeworkSubmission` in [
 
 ### `idempotency_keys`
 
-School data (has `org_id`, row-level security). Entity `IdempotencyKey` in [`backend/src/modules/idempotency/entities/idempotency-key.entity.ts`](../../backend/src/modules/idempotency/entities/idempotency-key.entity.ts).
+School data (has `org_id`, row-level security). Entity `IdempotencyKey` in [`backend/src/modules/idempotency/entities/idempotency-key.entity.ts`](../../../backend/src/modules/idempotency/entities/idempotency-key.entity.ts).
 
 > One `Idempotency-Key` a client sent to an `@Idempotent()` endpoint. While the first request runs, `statusCode` is null; afterwards the response is kept for 24 hours so a retry gets the same answer instead of a second payment or a second attendance submission.
 
@@ -1470,7 +1470,7 @@ School data (has `org_id`, row-level security). Entity `IdempotencyKey` in [`bac
 
 ### `imports`
 
-School data (has `org_id`, row-level security). Entity `ImportBatch` in [`backend/src/modules/imports/entities/import.entity.ts`](../../backend/src/modules/imports/entities/import.entity.ts).
+School data (has `org_id`, row-level security). Entity `ImportBatch` in [`backend/src/modules/imports/entities/import.entity.ts`](../../../backend/src/modules/imports/entities/import.entity.ts).
 
 > An Excel import (PRD 6.2): uploaded, validated row by row in a job (preview with errors), then committed in another.
 
@@ -1499,7 +1499,7 @@ School data (has `org_id`, row-level security). Entity `ImportBatch` in [`backen
 
 ### `jobs`
 
-School data (has `org_id`, row-level security). Entity `Job` in [`backend/src/modules/jobs/entities/job.entity.ts`](../../backend/src/modules/jobs/entities/job.entity.ts).
+School data (has `org_id`, row-level security). Entity `Job` in [`backend/src/modules/jobs/entities/job.entity.ts`](../../../backend/src/modules/jobs/entities/job.entity.ts).
 
 > Tracks one background job (import, invoice run, PDF batch, export) so the client can poll its progress. The queue holds the work; this row holds what the user sees.
 
@@ -1524,7 +1524,7 @@ School data (has `org_id`, row-level security). Entity `Job` in [`backend/src/mo
 
 ### `library_books`
 
-School data (has `org_id`, row-level security). Entity `LibraryBook` in [`backend/src/modules/library/entities/library.entity.ts`](../../backend/src/modules/library/entities/library.entity.ts).
+School data (has `org_id`, row-level security). Entity `LibraryBook` in [`backend/src/modules/library/entities/library.entity.ts`](../../../backend/src/modules/library/entities/library.entity.ts).
 
 > A title in the library catalogue.
 
@@ -1542,7 +1542,7 @@ School data (has `org_id`, row-level security). Entity `LibraryBook` in [`backen
 
 ### `library_copies`
 
-School data (has `org_id`, row-level security). Entity `LibraryCopy` in [`backend/src/modules/library/entities/library.entity.ts`](../../backend/src/modules/library/entities/library.entity.ts).
+School data (has `org_id`, row-level security). Entity `LibraryCopy` in [`backend/src/modules/library/entities/library.entity.ts`](../../../backend/src/modules/library/entities/library.entity.ts).
 
 > One physical copy, by its accession number.
 
@@ -1558,7 +1558,7 @@ School data (has `org_id`, row-level security). Entity `LibraryCopy` in [`backen
 
 ### `library_issues`
 
-School data (has `org_id`, row-level security). Entity `LibraryIssue` in [`backend/src/modules/library/entities/library.entity.ts`](../../backend/src/modules/library/entities/library.entity.ts).
+School data (has `org_id`, row-level security). Entity `LibraryIssue` in [`backend/src/modules/library/entities/library.entity.ts`](../../../backend/src/modules/library/entities/library.entity.ts).
 
 > A copy lent to a student, and its return (with any late fine).
 
@@ -1581,7 +1581,7 @@ School data (has `org_id`, row-level security). Entity `LibraryIssue` in [`backe
 
 ### `memberships`
 
-Platform table (shared by all schools). Entity `Membership` in [`backend/src/modules/memberships/entities/membership.entity.ts`](../../backend/src/modules/memberships/entities/membership.entity.ts).
+Platform table (shared by all schools). Entity `Membership` in [`backend/src/modules/memberships/entities/membership.entity.ts`](../../../backend/src/modules/memberships/entities/membership.entity.ts).
 
 > Links a global {@link User} to an {@link Organization}. Holds everything that is per-school about a user: their platform-level role (owner/admin/ member), their school-admin flag (bypasses tenant RBAC) and their status inside that school. Org-scoped: protected by row-level security on `org_id`.
 
@@ -1600,7 +1600,7 @@ Platform table (shared by all schools). Entity `Membership` in [`backend/src/mod
 
 ### `notice_reads`
 
-School data (has `org_id`, row-level security). Entity `NoticeRead` in [`backend/src/modules/notices/entities/notice.entity.ts`](../../backend/src/modules/notices/entities/notice.entity.ts).
+School data (has `org_id`, row-level security). Entity `NoticeRead` in [`backend/src/modules/notices/entities/notice.entity.ts`](../../../backend/src/modules/notices/entities/notice.entity.ts).
 
 > A read receipt.
 
@@ -1614,7 +1614,7 @@ School data (has `org_id`, row-level security). Entity `NoticeRead` in [`backend
 
 ### `notices`
 
-School data (has `org_id`, row-level security). Entity `Notice` in [`backend/src/modules/notices/entities/notice.entity.ts`](../../backend/src/modules/notices/entities/notice.entity.ts).
+School data (has `org_id`, row-level security). Entity `Notice` in [`backend/src/modules/notices/entities/notice.entity.ts`](../../../backend/src/modules/notices/entities/notice.entity.ts).
 
 > A notice (PRD 6.13 notice board): targeted, scheduled with `publish_at`, optionally pinned, expiring and public (the school's home page).
 
@@ -1639,7 +1639,7 @@ School data (has `org_id`, row-level security). Entity `Notice` in [`backend/src
 
 ### `delivery_logs`
 
-School data (has `org_id`, row-level security). Entity `DeliveryLog` in [`backend/src/modules/notifications/entities/notification.entity.ts`](../../backend/src/modules/notifications/entities/notification.entity.ts).
+School data (has `org_id`, row-level security). Entity `DeliveryLog` in [`backend/src/modules/notifications/entities/notification.entity.ts`](../../../backend/src/modules/notifications/entities/notification.entity.ts).
 
 > One message on one channel to one recipient: the communication log.
 
@@ -1664,7 +1664,7 @@ School data (has `org_id`, row-level security). Entity `DeliveryLog` in [`backen
 
 ### `notification_templates`
 
-School data (has `org_id`, row-level security). Entity `NotificationTemplate` in [`backend/src/modules/notifications/entities/notification.entity.ts`](../../backend/src/modules/notifications/entities/notification.entity.ts).
+School data (has `org_id`, row-level security). Entity `NotificationTemplate` in [`backend/src/modules/notifications/entities/notification.entity.ts`](../../../backend/src/modules/notifications/entities/notification.entity.ts).
 
 > A school's wording of a notification, replacing the code default.
 
@@ -1682,7 +1682,7 @@ School data (has `org_id`, row-level security). Entity `NotificationTemplate` in
 
 ### `notifications`
 
-School data (has `org_id`, row-level security). Entity `Notification` in [`backend/src/modules/notifications/entities/notification.entity.ts`](../../backend/src/modules/notifications/entities/notification.entity.ts).
+School data (has `org_id`, row-level security). Entity `Notification` in [`backend/src/modules/notifications/entities/notification.entity.ts`](../../../backend/src/modules/notifications/entities/notification.entity.ts).
 
 > An in-app notification for one user (PRD 6.13).
 
@@ -1703,7 +1703,7 @@ School data (has `org_id`, row-level security). Entity `Notification` in [`backe
 
 ### `numbering_sequences`
 
-School data (has `org_id`, row-level security). Entity `NumberingSequence` in [`backend/src/modules/numbering/entities/numbering-sequence.entity.ts`](../../backend/src/modules/numbering/entities/numbering-sequence.entity.ts).
+School data (has `org_id`, row-level security). Entity `NumberingSequence` in [`backend/src/modules/numbering/entities/numbering-sequence.entity.ts`](../../../backend/src/modules/numbering/entities/numbering-sequence.entity.ts).
 
 > Next value of one counter, e.g. `receipt` for scope `2026`. Rows are created on first use and only ever incremented inside the caller's transaction (see NumberingService).
 
@@ -1719,7 +1719,7 @@ School data (has `org_id`, row-level security). Entity `NumberingSequence` in [`
 
 ### `payment_orders`
 
-School data (has `org_id`, row-level security). Entity `PaymentOrder` in [`backend/src/modules/online-payments/entities/payment-order.entity.ts`](../../backend/src/modules/online-payments/entities/payment-order.entity.ts).
+School data (has `org_id`, row-level security). Entity `PaymentOrder` in [`backend/src/modules/online-payments/entities/payment-order.entity.ts`](../../../backend/src/modules/online-payments/entities/payment-order.entity.ts).
 
 > An online payment attempt: what a parent chose to pay, the gateway's order for it, and, once paid, the payments and receipts it became. Settling is idempotent (the client callback and the webhook both land here). When a line was settled at the counter in the meantime, the part that could not be allocated is kept in `excess` for the school to refund.
 
@@ -1750,7 +1750,7 @@ School data (has `org_id`, row-level security). Entity `PaymentOrder` in [`backe
 
 ### `organization_domains`
 
-School data (has `org_id`, row-level security). Entity `OrganizationDomain` in [`backend/src/modules/organizations/entities/organization-domain.entity.ts`](../../backend/src/modules/organizations/entities/organization-domain.entity.ts).
+School data (has `org_id`, row-level security). Entity `OrganizationDomain` in [`backend/src/modules/organizations/entities/organization-domain.entity.ts`](../../../backend/src/modules/organizations/entities/organization-domain.entity.ts).
 
 > A custom app host a school maps to the product, e.g. `erp.acme-scl.com` (see doc/domains-and-routing.md, section 7).  * Org-scoped (RLS) so a school's own domain settings can be managed through the tenant repositories. Resolving a host to its school happens before any tenant is known, so `OrganizationService.findByDomain` reads it through the root connection.
 
@@ -1771,7 +1771,7 @@ School data (has `org_id`, row-level security). Entity `OrganizationDomain` in [
 
 ### `organization_slug_history`
 
-Platform table (shared by all schools). Entity `OrganizationSlugHistory` in [`backend/src/modules/organizations/entities/organization-slug-history.entity.ts`](../../backend/src/modules/organizations/entities/organization-slug-history.entity.ts).
+Platform table (shared by all schools). Entity `OrganizationSlugHistory` in [`backend/src/modules/organizations/entities/organization-slug-history.entity.ts`](../../../backend/src/modules/organizations/entities/organization-slug-history.entity.ts).
 
 > A school's previous slug (doc/domains-and-routing.md, section 2). Until `expires_at` (12 months after the rename) it redirects to the school's current slug and no other school can claim it. Platform table: read before a tenant is known, through the root connection, so it is not `OrgScopedEntity` and has no RLS.
 
@@ -1785,7 +1785,7 @@ Platform table (shared by all schools). Entity `OrganizationSlugHistory` in [`ba
 
 ### `organizations`
 
-Platform table (shared by all schools). Entity `Organization` in [`backend/src/modules/organizations/entities/organization.entity.ts`](../../backend/src/modules/organizations/entities/organization.entity.ts).
+Platform table (shared by all schools). Entity `Organization` in [`backend/src/modules/organizations/entities/organization.entity.ts`](../../../backend/src/modules/organizations/entities/organization.entity.ts).
 
 > A school (tenant). All tenanted rows reference it via `org_id`, so deleting an organization cascades through every school-owned table.
 
@@ -1813,7 +1813,7 @@ Platform table (shared by all schools). Entity `Organization` in [`backend/src/m
 
 ### `payroll_runs`
 
-School data (has `org_id`, row-level security). Entity `PayrollRun` in [`backend/src/modules/payroll/entities/payroll.entity.ts`](../../backend/src/modules/payroll/entities/payroll.entity.ts).
+School data (has `org_id`, row-level security). Entity `PayrollRun` in [`backend/src/modules/payroll/entities/payroll.entity.ts`](../../../backend/src/modules/payroll/entities/payroll.entity.ts).
 
 > A month's payroll: draft until finalised.
 
@@ -1831,7 +1831,7 @@ School data (has `org_id`, row-level security). Entity `PayrollRun` in [`backend
 
 ### `payslips`
 
-School data (has `org_id`, row-level security). Entity `Payslip` in [`backend/src/modules/payroll/entities/payroll.entity.ts`](../../backend/src/modules/payroll/entities/payroll.entity.ts).
+School data (has `org_id`, row-level security). Entity `Payslip` in [`backend/src/modules/payroll/entities/payroll.entity.ts`](../../../backend/src/modules/payroll/entities/payroll.entity.ts).
 
 > One employee's pay for a run.
 
@@ -1853,7 +1853,7 @@ School data (has `org_id`, row-level security). Entity `Payslip` in [`backend/sr
 
 ### `salary_structures`
 
-School data (has `org_id`, row-level security). Entity `SalaryStructure` in [`backend/src/modules/payroll/entities/payroll.entity.ts`](../../backend/src/modules/payroll/entities/payroll.entity.ts).
+School data (has `org_id`, row-level security). Entity `SalaryStructure` in [`backend/src/modules/payroll/entities/payroll.entity.ts`](../../../backend/src/modules/payroll/entities/payroll.entity.ts).
 
 > An employee's monthly salary (minor units).
 
@@ -1876,7 +1876,7 @@ School data (has `org_id`, row-level security). Entity `SalaryStructure` in [`ba
 
 ### `plans`
 
-Platform table (shared by all schools). Entity `Plan` in [`backend/src/modules/plans/entities/plan.entity.ts`](../../backend/src/modules/plans/entities/plan.entity.ts).
+Platform table (shared by all schools). Entity `Plan` in [`backend/src/modules/plans/entities/plan.entity.ts`](../../../backend/src/modules/plans/entities/plan.entity.ts).
 
 > A subscription plan (PRD 3.3, 6.1). Platform table, read through the root connection; not org-scoped. Money is in minor units (poisha).
 
@@ -1899,7 +1899,7 @@ Platform table (shared by all schools). Entity `Plan` in [`backend/src/modules/p
 
 ### `promotion_batch_items`
 
-School data (has `org_id`, row-level security). Entity `PromotionBatchItem` in [`backend/src/modules/promotions/entities/promotion-batch-item.entity.ts`](../../backend/src/modules/promotions/entities/promotion-batch-item.entity.ts).
+School data (has `org_id`, row-level security). Entity `PromotionBatchItem` in [`backend/src/modules/promotions/entities/promotion-batch-item.entity.ts`](../../../backend/src/modules/promotions/entities/promotion-batch-item.entity.ts).
 
 > One student's outcome in a promotion batch.
 
@@ -1923,7 +1923,7 @@ School data (has `org_id`, row-level security). Entity `PromotionBatchItem` in [
 
 ### `promotion_batches`
 
-School data (has `org_id`, row-level security). Entity `PromotionBatch` in [`backend/src/modules/promotions/entities/promotion-batch.entity.ts`](../../backend/src/modules/promotions/entities/promotion-batch.entity.ts).
+School data (has `org_id`, row-level security). Entity `PromotionBatch` in [`backend/src/modules/promotions/entities/promotion-batch.entity.ts`](../../../backend/src/modules/promotions/entities/promotion-batch.entity.ts).
 
 > Promotion of one class from one session to the next (PRD 6.6): a draft with one item per student to preview and adjust, then committed in one go, and reversible for 24 hours.
 
@@ -1948,7 +1948,7 @@ School data (has `org_id`, row-level security). Entity `PromotionBatch` in [`bac
 
 ### `roles`
 
-School data (has `org_id`, row-level security). Entity `Role` in [`backend/src/modules/rbac/entities/role.entity.ts`](../../backend/src/modules/rbac/entities/role.entity.ts).
+School data (has `org_id`, row-level security). Entity `Role` in [`backend/src/modules/rbac/entities/role.entity.ts`](../../../backend/src/modules/rbac/entities/role.entity.ts).
 
 > A role inside a tenant schema. Seeded system roles (`isSystem = true`) cannot be deleted or renamed, but their permissions may be adjusted. `permissions` holds keys from the code-defined permission catalog; `scope` says whether they cover the whole school or only the holder's assigned sections and subjects.
 
@@ -1966,7 +1966,7 @@ School data (has `org_id`, row-level security). Entity `Role` in [`backend/src/m
 
 ### `user_roles`
 
-School data (has `org_id`, row-level security). Entity `UserRole` in [`backend/src/modules/rbac/entities/user-role.entity.ts`](../../backend/src/modules/rbac/entities/user-role.entity.ts).
+School data (has `org_id`, row-level security). Entity `UserRole` in [`backend/src/modules/rbac/entities/user-role.entity.ts`](../../../backend/src/modules/rbac/entities/user-role.entity.ts).
 
 > Join table assigning org roles to (global) users who are members of the org. A user may hold many roles; their effective permissions are the union of all assigned roles.
 
@@ -1982,7 +1982,7 @@ School data (has `org_id`, row-level security). Entity `UserRole` in [`backend/s
 
 ### `rooms`
 
-School data (has `org_id`, row-level security). Entity `Room` in [`backend/src/modules/rooms/entities/room.entity.ts`](../../backend/src/modules/rooms/entities/room.entity.ts).
+School data (has `org_id`, row-level security). Entity `Room` in [`backend/src/modules/rooms/entities/room.entity.ts`](../../../backend/src/modules/rooms/entities/room.entity.ts).
 
 > A room (home room of a section; exam halls and timetable later).
 
@@ -2002,7 +2002,7 @@ School data (has `org_id`, row-level security). Entity `Room` in [`backend/src/m
 
 ### `sections`
 
-School data (has `org_id`, row-level security). Entity `Section` in [`backend/src/modules/sections/entities/section.entity.ts`](../../backend/src/modules/sections/entities/section.entity.ts).
+School data (has `org_id`, row-level security). Entity `Section` in [`backend/src/modules/sections/entities/section.entity.ts`](../../../backend/src/modules/sections/entities/section.entity.ts).
 
 > A section of a class in one session (Class 6, Section A, 2026), running in one shift (PRD 6.4). Enrollments, teacher assignments and, later, attendance and marks point at it, so a section id alone identifies the class and the session. Session rollover copies sections with new ids.
 
@@ -2024,7 +2024,7 @@ School data (has `org_id`, row-level security). Entity `Section` in [`backend/sr
 
 ### `org_settings`
 
-School data (has `org_id`, row-level security). Entity `OrgSettings` in [`backend/src/modules/settings/entities/org-settings.entity.ts`](../../backend/src/modules/settings/entities/org-settings.entity.ts).
+School data (has `org_id`, row-level security). Entity `OrgSettings` in [`backend/src/modules/settings/entities/org-settings.entity.ts`](../../../backend/src/modules/settings/entities/org-settings.entity.ts).
 
 > One row per school, created with the organization (`OrgSettingsSeeder`). Each section is a jsonb column holding only what the school changed; null means "all defaults". Read through `SettingsService`, which completes it with the defaults.
 
@@ -2049,7 +2049,7 @@ School data (has `org_id`, row-level security). Entity `OrgSettings` in [`backen
 
 ### `shifts`
 
-School data (has `org_id`, row-level security). Entity `Shift` in [`backend/src/modules/shifts/entities/shift.entity.ts`](../../backend/src/modules/shifts/entities/shift.entity.ts).
+School data (has `org_id`, row-level security). Entity `Shift` in [`backend/src/modules/shifts/entities/shift.entity.ts`](../../../backend/src/modules/shifts/entities/shift.entity.ts).
 
 > A school-level shift (morning, day); each section runs in one.
 
@@ -2068,7 +2068,7 @@ School data (has `org_id`, row-level security). Entity `Shift` in [`backend/src/
 
 ### `signup_requests`
 
-Platform table (shared by all schools). Entity `SignupRequest` in [`backend/src/modules/signup/entities/signup-request.entity.ts`](../../backend/src/modules/signup/entities/signup-request.entity.ts).
+Platform table (shared by all schools). Entity `SignupRequest` in [`backend/src/modules/signup/entities/signup-request.entity.ts`](../../../backend/src/modules/signup/entities/signup-request.entity.ts).
 
 > A self-serve school signup waiting for email verification (PRD 6.2, 7.1). It reserves nothing: the slug is checked again when the link is used, and the school and owner are created only then. Platform table, root connection only. Only the token's hash is stored.
 
@@ -2092,7 +2092,7 @@ Platform table (shared by all schools). Entity `SignupRequest` in [`backend/src/
 
 ### `staff_attendance`
 
-School data (has `org_id`, row-level security). Entity `StaffAttendance` in [`backend/src/modules/staff-attendance/entities/staff-attendance.entity.ts`](../../backend/src/modules/staff-attendance/entities/staff-attendance.entity.ts).
+School data (has `org_id`, row-level security). Entity `StaffAttendance` in [`backend/src/modules/staff-attendance/entities/staff-attendance.entity.ts`](../../../backend/src/modules/staff-attendance/entities/staff-attendance.entity.ts).
 
 > One staff member's attendance on one day.
 
@@ -2109,7 +2109,7 @@ School data (has `org_id`, row-level security). Entity `StaffAttendance` in [`ba
 
 ### `staff_leaves`
 
-School data (has `org_id`, row-level security). Entity `StaffLeave` in [`backend/src/modules/staff-attendance/entities/staff-leave.entity.ts`](../../backend/src/modules/staff-attendance/entities/staff-leave.entity.ts).
+School data (has `org_id`, row-level security). Entity `StaffLeave` in [`backend/src/modules/staff-attendance/entities/staff-leave.entity.ts`](../../../backend/src/modules/staff-attendance/entities/staff-leave.entity.ts).
 
 > A staff member's leave; approved leave marks the register.
 
@@ -2131,7 +2131,7 @@ School data (has `org_id`, row-level security). Entity `StaffLeave` in [`backend
 
 ### `substitutions`
 
-School data (has `org_id`, row-level security). Entity `Substitution` in [`backend/src/modules/staff-attendance/entities/substitution.entity.ts`](../../backend/src/modules/staff-attendance/entities/substitution.entity.ts).
+School data (has `org_id`, row-level security). Entity `Substitution` in [`backend/src/modules/staff-attendance/entities/substitution.entity.ts`](../../../backend/src/modules/staff-attendance/entities/substitution.entity.ts).
 
 > Who takes an absent teacher's period on a day.
 
@@ -2150,7 +2150,7 @@ School data (has `org_id`, row-level security). Entity `Substitution` in [`backe
 
 ### `student_addresses`
 
-School data (has `org_id`, row-level security). Entity `StudentAddress` in [`backend/src/modules/students/entities/student-address.entity.ts`](../../backend/src/modules/students/entities/student-address.entity.ts).
+School data (has `org_id`, row-level security). Entity `StudentAddress` in [`backend/src/modules/students/entities/student-address.entity.ts`](../../../backend/src/modules/students/entities/student-address.entity.ts).
 
 | Column | Type | Null? | Links to |
 | --- | --- | --- | --- |
@@ -2173,7 +2173,7 @@ School data (has `org_id`, row-level security). Entity `StudentAddress` in [`bac
 
 ### `student_documents`
 
-School data (has `org_id`, row-level security). Entity `StudentDocument` in [`backend/src/modules/students/entities/student-document.entity.ts`](../../backend/src/modules/students/entities/student-document.entity.ts).
+School data (has `org_id`, row-level security). Entity `StudentDocument` in [`backend/src/modules/students/entities/student-document.entity.ts`](../../../backend/src/modules/students/entities/student-document.entity.ts).
 
 | Column | Type | Null? | Links to |
 | --- | --- | --- | --- |
@@ -2196,7 +2196,7 @@ School data (has `org_id`, row-level security). Entity `StudentDocument` in [`ba
 
 ### `student_emergency_contacts`
 
-School data (has `org_id`, row-level security). Entity `StudentEmergencyContact` in [`backend/src/modules/students/entities/student-emergency-contact.entity.ts`](../../backend/src/modules/students/entities/student-emergency-contact.entity.ts).
+School data (has `org_id`, row-level security). Entity `StudentEmergencyContact` in [`backend/src/modules/students/entities/student-emergency-contact.entity.ts`](../../../backend/src/modules/students/entities/student-emergency-contact.entity.ts).
 
 | Column | Type | Null? | Links to |
 | --- | --- | --- | --- |
@@ -2213,7 +2213,7 @@ School data (has `org_id`, row-level security). Entity `StudentEmergencyContact`
 
 ### `student_medical_records`
 
-School data (has `org_id`, row-level security). Entity `StudentMedicalRecord` in [`backend/src/modules/students/entities/student-medical-record.entity.ts`](../../backend/src/modules/students/entities/student-medical-record.entity.ts).
+School data (has `org_id`, row-level security). Entity `StudentMedicalRecord` in [`backend/src/modules/students/entities/student-medical-record.entity.ts`](../../../backend/src/modules/students/entities/student-medical-record.entity.ts).
 
 > A student's health profile (PRD 6.6). The text fields are encrypted at rest (`EncryptedColumn`); reading them needs `student_medical:read` and is audited.
 
@@ -2237,7 +2237,7 @@ School data (has `org_id`, row-level security). Entity `StudentMedicalRecord` in
 
 ### `student_notes`
 
-School data (has `org_id`, row-level security). Entity `StudentNote` in [`backend/src/modules/students/entities/student-note.entity.ts`](../../backend/src/modules/students/entities/student-note.entity.ts).
+School data (has `org_id`, row-level security). Entity `StudentNote` in [`backend/src/modules/students/entities/student-note.entity.ts`](../../../backend/src/modules/students/entities/student-note.entity.ts).
 
 | Column | Type | Null? | Links to |
 | --- | --- | --- | --- |
@@ -2253,7 +2253,7 @@ School data (has `org_id`, row-level security). Entity `StudentNote` in [`backen
 
 ### `student_status_history`
 
-School data (has `org_id`, row-level security). Entity `StudentStatusHistory` in [`backend/src/modules/students/entities/student-status-history.entity.ts`](../../backend/src/modules/students/entities/student-status-history.entity.ts).
+School data (has `org_id`, row-level security). Entity `StudentStatusHistory` in [`backend/src/modules/students/entities/student-status-history.entity.ts`](../../../backend/src/modules/students/entities/student-status-history.entity.ts).
 
 > One status change of a student, with why and from when (PRD 6.6).
 
@@ -2271,7 +2271,7 @@ School data (has `org_id`, row-level security). Entity `StudentStatusHistory` in
 
 ### `students`
 
-School data (has `org_id`, row-level security). Entity `Student` in [`backend/src/modules/students/entities/student.entity.ts`](../../backend/src/modules/students/entities/student.entity.ts).
+School data (has `org_id`, row-level security). Entity `Student` in [`backend/src/modules/students/entities/student.entity.ts`](../../../backend/src/modules/students/entities/student.entity.ts).
 
 > A student (PRD 6.6). `admission_number` is the student ID, generated from the school's `numbering.studentId` pattern. Status changes go through `POST /students/:id/status`; enrollment per session lives in `student_enrollments`.
 
@@ -2308,7 +2308,7 @@ School data (has `org_id`, row-level security). Entity `Student` in [`backend/sr
 
 ### `subject_group_subjects`
 
-School data (has `org_id`, row-level security). Entity `SubjectGroupSubject` in [`backend/src/modules/subject-groups/entities/subject-group-subject.entity.ts`](../../backend/src/modules/subject-groups/entities/subject-group-subject.entity.ts).
+School data (has `org_id`, row-level security). Entity `SubjectGroupSubject` in [`backend/src/modules/subject-groups/entities/subject-group-subject.entity.ts`](../../../backend/src/modules/subject-groups/entities/subject-group-subject.entity.ts).
 
 > Membership of a {@link Subject} in a {@link SubjectGroup}.
 
@@ -2325,7 +2325,7 @@ School data (has `org_id`, row-level security). Entity `SubjectGroupSubject` in 
 
 ### `subject_groups`
 
-School data (has `org_id`, row-level security). Entity `SubjectGroup` in [`backend/src/modules/subject-groups/entities/subject-group.entity.ts`](../../backend/src/modules/subject-groups/entities/subject-group.entity.ts).
+School data (has `org_id`, row-level security). Entity `SubjectGroup` in [`backend/src/modules/subject-groups/entities/subject-group.entity.ts`](../../../backend/src/modules/subject-groups/entities/subject-group.entity.ts).
 
 > A reusable, school-wide stream/grouping of subjects (e.g. Science, Commerce, Arts). Availability to a class in a given year is expressed via `class_subject_groups`; its member subjects via `subject_group_subjects`.
 
@@ -2344,7 +2344,7 @@ School data (has `org_id`, row-level security). Entity `SubjectGroup` in [`backe
 
 ### `subjects`
 
-School data (has `org_id`, row-level security). Entity `Subject` in [`backend/src/modules/subjects/entities/subject.entity.ts`](../../backend/src/modules/subjects/entities/subject.entity.ts).
+School data (has `org_id`, row-level security). Entity `Subject` in [`backend/src/modules/subjects/entities/subject.entity.ts`](../../../backend/src/modules/subjects/entities/subject.entity.ts).
 
 | Column | Type | Null? | Links to |
 | --- | --- | --- | --- |
@@ -2363,7 +2363,7 @@ School data (has `org_id`, row-level security). Entity `Subject` in [`backend/sr
 
 ### `class_teachers`
 
-School data (has `org_id`, row-level security). Entity `ClassTeacher` in [`backend/src/modules/teaching/entities/class-teacher.entity.ts`](../../backend/src/modules/teaching/entities/class-teacher.entity.ts).
+School data (has `org_id`, row-level security). Entity `ClassTeacher` in [`backend/src/modules/teaching/entities/class-teacher.entity.ts`](../../../backend/src/modules/teaching/entities/class-teacher.entity.ts).
 
 > An employee as (a) class teacher of a section, effective-dated (PRD 6.4): a change of teacher ends this row (`effective_to`) and opens a new one, so past records still show who was in charge. Days are inclusive.
 
@@ -2381,7 +2381,7 @@ School data (has `org_id`, row-level security). Entity `ClassTeacher` in [`backe
 
 ### `subject_teachers`
 
-School data (has `org_id`, row-level security). Entity `SubjectTeacher` in [`backend/src/modules/teaching/entities/subject-teacher.entity.ts`](../../backend/src/modules/teaching/entities/subject-teacher.entity.ts).
+School data (has `org_id`, row-level security). Entity `SubjectTeacher` in [`backend/src/modules/teaching/entities/subject-teacher.entity.ts`](../../../backend/src/modules/teaching/entities/subject-teacher.entity.ts).
 
 > An employee teaching a class subject in a section, effective-dated like {@link ClassTeacher}. The class subject is in the section's class and session.
 
@@ -2401,7 +2401,7 @@ School data (has `org_id`, row-level security). Entity `SubjectTeacher` in [`bac
 
 ### `terms`
 
-School data (has `org_id`, row-level security). Entity `Term` in [`backend/src/modules/terms/entities/term.entity.ts`](../../backend/src/modules/terms/entities/term.entity.ts).
+School data (has `org_id`, row-level security). Entity `Term` in [`backend/src/modules/terms/entities/term.entity.ts`](../../../backend/src/modules/terms/entities/term.entity.ts).
 
 > A term or semester inside a session (e.g. Half-yearly, Annual).
 
@@ -2421,7 +2421,7 @@ School data (has `org_id`, row-level security). Entity `Term` in [`backend/src/m
 
 ### `class_timetables`
 
-School data (has `org_id`, row-level security). Entity `ClassTimetable` in [`backend/src/modules/timetable/entities/class-timetable.entity.ts`](../../backend/src/modules/timetable/entities/class-timetable.entity.ts).
+School data (has `org_id`, row-level security). Entity `ClassTimetable` in [`backend/src/modules/timetable/entities/class-timetable.entity.ts`](../../../backend/src/modules/timetable/entities/class-timetable.entity.ts).
 
 > One scheduled slot: a subject taught by a teacher in a class-section.
 
@@ -2441,7 +2441,7 @@ School data (has `org_id`, row-level security). Entity `ClassTimetable` in [`bac
 
 ### `periods`
 
-School data (has `org_id`, row-level security). Entity `Period` in [`backend/src/modules/timetable/entities/period.entity.ts`](../../backend/src/modules/timetable/entities/period.entity.ts).
+School data (has `org_id`, row-level security). Entity `Period` in [`backend/src/modules/timetable/entities/period.entity.ts`](../../../backend/src/modules/timetable/entities/period.entity.ts).
 
 > A named time slot in the daily schedule (e.g. "Period 1", break).
 
@@ -2459,7 +2459,7 @@ School data (has `org_id`, row-level security). Entity `Period` in [`backend/src
 
 ### `timetable_publications`
 
-School data (has `org_id`, row-level security). Entity `TimetablePublication` in [`backend/src/modules/timetable/entities/timetable-publication.entity.ts`](../../backend/src/modules/timetable/entities/timetable-publication.entity.ts).
+School data (has `org_id`, row-level security). Entity `TimetablePublication` in [`backend/src/modules/timetable/entities/timetable-publication.entity.ts`](../../../backend/src/modules/timetable/entities/timetable-publication.entity.ts).
 
 > A section's timetable is published: parents and students can see it.
 
@@ -2475,7 +2475,7 @@ School data (has `org_id`, row-level security). Entity `TimetablePublication` in
 
 ### `transport_assignments`
 
-School data (has `org_id`, row-level security). Entity `TransportAssignment` in [`backend/src/modules/transport/entities/transport.entity.ts`](../../backend/src/modules/transport/entities/transport.entity.ts).
+School data (has `org_id`, row-level security). Entity `TransportAssignment` in [`backend/src/modules/transport/entities/transport.entity.ts`](../../../backend/src/modules/transport/entities/transport.entity.ts).
 
 > The stop a student boards at (one per student).
 
@@ -2490,7 +2490,7 @@ School data (has `org_id`, row-level security). Entity `TransportAssignment` in 
 
 ### `transport_routes`
 
-School data (has `org_id`, row-level security). Entity `TransportRoute` in [`backend/src/modules/transport/entities/transport.entity.ts`](../../backend/src/modules/transport/entities/transport.entity.ts).
+School data (has `org_id`, row-level security). Entity `TransportRoute` in [`backend/src/modules/transport/entities/transport.entity.ts`](../../../backend/src/modules/transport/entities/transport.entity.ts).
 
 > A bus route with its vehicle, driver and monthly fee.
 
@@ -2508,7 +2508,7 @@ School data (has `org_id`, row-level security). Entity `TransportRoute` in [`bac
 
 ### `transport_stops`
 
-School data (has `org_id`, row-level security). Entity `TransportStop` in [`backend/src/modules/transport/entities/transport.entity.ts`](../../backend/src/modules/transport/entities/transport.entity.ts).
+School data (has `org_id`, row-level security). Entity `TransportStop` in [`backend/src/modules/transport/entities/transport.entity.ts`](../../../backend/src/modules/transport/entities/transport.entity.ts).
 
 > A stop on a route, in order, with its pick-up and drop times.
 
@@ -2528,7 +2528,7 @@ School data (has `org_id`, row-level security). Entity `TransportStop` in [`back
 
 ### `users`
 
-Platform table (shared by all schools). Entity `User` in [`backend/src/modules/users/entities/user.entity.ts`](../../backend/src/modules/users/entities/user.entity.ts).
+Platform table (shared by all schools). Entity `User` in [`backend/src/modules/users/entities/user.entity.ts`](../../../backend/src/modules/users/entities/user.entity.ts).
 
 > A global account (one login across schools). It is identified by an email, a phone number, or both; each is stored normalized (see `common/identity/identifier.ts`) and unique when present.
 

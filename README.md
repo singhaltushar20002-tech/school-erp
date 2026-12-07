@@ -66,7 +66,7 @@ Database: `npm run db:migrate` applies migrations, and `npm run db:seed:core` se
 
 ## Documentation
 
-- **[Codebase guide](doc/guide/README.md)** — architecture, request flows, users and roles, user journeys, modules, every database table, code map and developer workflow.
+- **Codebase guide** ([PDF](doc/guide/School-ERP-Codebase-Guide.pdf) · [Word](doc/guide/School-ERP-Codebase-Guide.docx)) — architecture, request flows, users and roles, user journeys, modules, code map and developer workflow. Also: [Database reference](doc/guide/School-ERP-Database-Reference.pdf) (every table and column) and an [overview deck](doc/guide/School-ERP-Overview.pptx) ([PDF](doc/guide/School-ERP-Overview.pdf)).
 - **[PRD](doc/prd.md)** — product requirements and feature scope.
 
 ## License

@@ -2,7 +2,7 @@
 
 Run from the repository root after adding or changing an entity:
 
-    python3 doc/guide/generate-tables.py
+    python3 doc/guide/source/generate-tables.py
 
 It reads every `@Entity('table')` class under backend/src/modules and lists
 its columns, types and links. It is a reader for people, not a schema tool:
@@ -10,7 +10,7 @@ the migrations in backend/src/migrations are the real schema.
 """
 import os, re, glob, sys
 
-REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 ROOT = os.path.join(REPO, 'backend', 'src')
 MOD = os.path.join(ROOT, 'modules')
 
@@ -125,7 +125,7 @@ for m in sorted(by_mod):
         lines.append(f'### `{t}`')
         lines.append('')
         kind = 'School data (has `org_id`, row-level security)' if e['tenant'] else 'Platform table (shared by all schools)'
-        lines.append(f'{kind}. Entity `{e["cls"]}` in [`{e["file"]}`](../../{e["file"]}).')
+        lines.append(f'{kind}. Entity `{e["cls"]}` in [`{e["file"]}`](../../../{e["file"]}).')
         lines.append('')
         if e['doc']: lines.append('> ' + e['doc']); lines.append('')
         fk = {c: cls2table.get(target, target) for c, target in e['rels']}
