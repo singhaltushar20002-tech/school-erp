@@ -66,6 +66,7 @@ Database: `npm run db:migrate` applies migrations, and `npm run db:seed:core` se
 
 ## Documentation
 
+- **[Codebase guide](doc/guide/README.md)** — architecture, request flows, users and roles, user journeys, modules, every database table, code map and developer workflow.
 - **[PRD](doc/prd.md)** — product requirements and feature scope.
 
 ## License
