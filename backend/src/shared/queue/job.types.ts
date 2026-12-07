@@ -18,7 +18,7 @@ export interface EnqueueOptions {
   /** Deduplicates: a second job with the same id is dropped. */
   jobId?: string;
   delayMs?: number;
-  /** Total tries including the first (default 3, exponential backoff). */
+  /** Total tries including the first (default 1, no retry). */
   attempts?: number;
 }
 

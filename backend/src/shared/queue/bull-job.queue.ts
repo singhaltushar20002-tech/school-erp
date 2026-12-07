@@ -19,7 +19,7 @@ import { QUEUES, type QueueName } from './queue.constants';
 /**
  * BullMQ on Redis. One `Queue` per name for producing, and one `Worker` per
  * queue that has handlers, dispatching jobs by name to `@JobHandler()`
- * methods. Failed jobs retry with exponential backoff.
+ * methods. A failed job is not retried unless the caller sets `attempts`.
  */
 @Injectable()
 export class BullJobQueue
@@ -51,7 +51,7 @@ export class BullJobQueue
     await this.queue(queue).add(name, payload, {
       jobId: options.jobId,
       delay: options.delayMs,
-      attempts: options.attempts ?? 3,
+      attempts: options.attempts ?? 1,
       backoff: { type: 'exponential', delay: 5000 },
       removeOnComplete: 1000,
       removeOnFail: 5000,

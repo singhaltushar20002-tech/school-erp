@@ -145,7 +145,7 @@ export class NotificationService {
             actorUserId: this.context.current().userId,
             data: { deliveryLogId: log.id },
           },
-          { attempts: 3 },
+          { attempts: 1 },
         );
       }
       email = logs.length;
