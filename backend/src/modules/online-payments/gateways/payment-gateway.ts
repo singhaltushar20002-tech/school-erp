@@ -32,6 +32,8 @@ export type GatewayOutcome =
       gatewayPaymentId: string;
       /** Minor units actually captured. */
       amount: number;
+      /** Present when the gateway reports it. A mismatch is not booked. */
+      currency?: string;
     }
   | { status: 'failed'; gatewayOrderId: string; reason: string };
 
@@ -60,6 +62,9 @@ export interface PaymentGateway {
     rawBody: Buffer,
     headers: Record<string, string | string[] | undefined>,
   ): Promise<GatewayOutcome | null>;
+
+  /** Sends the captured amount back. Throws when the gateway refuses. */
+  refund(paymentId: string, amount: number): Promise<void>;
 }
 
 export class GatewayVerificationError extends Error {}

@@ -12,10 +12,20 @@ import { OrgScopedEntity } from '~/tenancy/org-scoped.entity';
 export enum PaymentOrderStatus {
   /** Waiting for the parent to pay at the gateway. */
   CREATED = 'created',
-  /** The gateway took the money; receipts are issued. */
-  PAID = 'paid',
-  /** The gateway refused the payment (or the parent gave up). */
+  /**
+   * The latest attempt failed. A later capture on the same order can
+   * still move it to `paid` or `needs_review`.
+   */
   FAILED = 'failed',
+  /** The gateway took the money and receipts (or wallet credit) exist. */
+  PAID = 'paid',
+  /**
+   * The gateway took the money, but the amount or currency did not match
+   * the order, so nothing was booked. Refund it, or retry once it matches.
+   */
+  NEEDS_REVIEW = 'needs_review',
+  /** The capture was sent back. No open receipt remains. */
+  REFUNDED = 'refunded',
 }
 
 /** What the money is for. Phase 2 adds collections, Phase 3 wallet top-ups. */
@@ -82,6 +92,24 @@ export class PaymentOrder extends OrgScopedEntity {
     nullable: true,
   })
   gatewayPaymentId: string | null;
+
+  /** Minor units the gateway captured, when that differs from `amount`. */
+  @Column({
+    name: 'captured_amount',
+    type: 'bigint',
+    transformer: MoneyColumn,
+    nullable: true,
+  })
+  capturedAmount: number | null;
+
+  /** Currency the gateway captured, when the payment was reviewed. */
+  @Column({
+    name: 'captured_currency',
+    type: 'varchar',
+    length: 3,
+    nullable: true,
+  })
+  capturedCurrency: string | null;
 
   /** The portal user who started it. */
   @Column({ name: 'payer_user_id', type: 'uuid' })

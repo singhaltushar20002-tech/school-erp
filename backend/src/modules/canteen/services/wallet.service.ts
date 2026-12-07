@@ -358,6 +358,49 @@ export class WalletService {
     return this.credit(studentId, amount, 'online', reference);
   }
 
+  /**
+   * Takes an online top-up back off the wallet after the gateway has
+   * refunded it. The money leaves the bank, not the cash drawer.
+   */
+  debitOnline(studentId: string, amount: number, reason: string) {
+    return this.ds.runInTransaction(async () => {
+      const wallet = await this.lock(studentId);
+      if (amount > wallet.balance) {
+        throw new ConflictException({
+          message: 'The wallet no longer holds this top-up',
+          code: 'WALLET_INSUFFICIENT',
+        });
+      }
+      const date = await this.settings.today();
+      const balance = wallet.balance - amount;
+      const tx = await this.write(wallet, {
+        kind: WalletTransactionKind.REFUND,
+        amount: -amount,
+        balanceAfter: balance,
+        description: `Online refund: ${reason}`.slice(0, 300),
+        channel: 'online',
+        businessDate: date,
+      });
+      await this.ledger.record({
+        date,
+        direction: LedgerDirection.EXPENSE,
+        account: LedgerAccount.BANK,
+        amount,
+        sourceType: 'wallet_refund',
+        sourceId: tx.id,
+        description: `Online canteen refund: ${reason}`.slice(0, 200),
+      });
+      await this.audit.record({
+        action: AUDIT_ACTIONS.WALLET_REFUND,
+        entityType: 'wallet',
+        entityId: wallet.id,
+        before: { balance: wallet.balance },
+        after: { balance, reason, channel: 'online' },
+      });
+      return this.view(studentId);
+    });
+  }
+
   /** Money back to the family, in cash at the office. */
   refund(dto: WalletRefundDto) {
     return this.ds.runInTransaction(async () => {

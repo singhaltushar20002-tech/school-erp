@@ -11,7 +11,7 @@ Counter collection is unchanged.
 | Phase | What | Status |
 | --- | --- | --- |
 | 1 | Online fee payment: orders, gateway interface, test gateway, portal Pay now, webhook, reconciliation data | Done (test gateway) |
-| 1 (partner) | Razorpay adapter (backend + browser checkout) | To do |
+| 1 (partner) | Razorpay adapter (backend). Browser checkout still loads checkout.js in web-2 | Backend done |
 | 2 | Pay for anything: trips, events, activities ("collections") | Done |
 | 3 | Canteen wallet: top-ups, counter spending, spend alerts to parents | Done |
 | 4 | Mobile apps: push notifications; SMS/WhatsApp for dues and payments | Planned |
@@ -34,10 +34,19 @@ POST /portal/payment-orders/:id/verify { payload }
                                     gateway.parseWebhook() → settle()
 ```
 
-- `settle()` is idempotent: it locks the order row and only a `created` (or
-  `failed`, for a late capture) order moves to `paid`. The checkout
-  callback and the webhook can both arrive, in any order, any number of
-  times.
+- `settle()` is idempotent: it locks the order row. A `created` or
+  `failed` order can still become `paid` (a later attempt on the same
+  gateway order). `paid` and `refunded` do not move, and `payment.failed`
+  after either of those is ignored. The checkout callback and the webhook
+  can both arrive, in any order, any number of times.
+- A capture whose amount or currency does not match the order becomes
+  `needs_review` and is not booked. Staff refund it
+  (`POST /online-payments/:id/refund`, `fees:cancel_receipt`), which talks
+  to the gateway first and only then cancels the receipts (or debits a
+  canteen top-up). A refused refund leaves the receipts valid. Cancelling
+  an online receipt from the counter is refused (`ONLINE_RECEIPT`).
+  `POST /online-payments/:id/retry` (`fees:collect`) books a reviewed
+  order only when the captured amount already matches.
 - One payment and receipt per student in the order, allocated to the exact
   invoice lines the parent chose.
 - If a line was settled at the counter between ordering and paying, only
@@ -57,6 +66,8 @@ POST /portal/payment-orders/:id/verify { payload }
 | POST | `/portal/payment-orders/:id/verify` | parent | `{ payload }` from checkout → order |
 | POST | `/public/payment-webhooks/:gateway` | gateway | webhook, raw body signed |
 | GET | `/online-payments?status=&needsRefund=` | staff (`fees:collect` or `ledger:read`) | every attempt, with receipts |
+| POST | `/online-payments/:id/refund` | staff (`fees:cancel_receipt`) | send the capture back, then cancel receipts |
+| POST | `/online-payments/:id/retry` | staff (`fees:collect`) | book a reviewed order whose capture matches |
 
 ### Switches
 
@@ -137,7 +148,10 @@ Every student has a canteen balance (created on first use).
 
 ## Adding Razorpay (partner)
 
-Everything outside these files stays as it is.
+The backend adapter is in `gateways/razorpay.gateway.ts` and is selected
+when `PAYMENT_GATEWAY=razorpay`. Test and live are the same calls; the key
+id prefix (`rzp_test_` or `rzp_live_`) is what changes. Browser checkout in
+web-2 is still the remaining piece. The contract the adapter follows:
 
 ### Backend
 

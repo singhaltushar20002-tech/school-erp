@@ -56,4 +56,9 @@ export class TestGateway implements PaymentGateway {
   parseWebhook(): Promise<GatewayOutcome | null> {
     return Promise.resolve(null);
   }
+
+  /** Nothing to reverse at a bank; the local receipt cancel is the record. */
+  refund(): Promise<void> {
+    return Promise.resolve();
+  }
 }

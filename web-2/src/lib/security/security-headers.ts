@@ -8,6 +8,13 @@ export interface SecurityOptions {
   development: boolean
 }
 
+/** Razorpay Standard Checkout's origins (its documented CSP list). */
+const RAZORPAY = {
+  checkout: "https://checkout.razorpay.com",
+  api: "https://api.razorpay.com",
+  lumberjack: "https://lumberjack.razorpay.com",
+}
+
 /** A fresh, unguessable nonce for one response. */
 export function createNonce(): string {
   const bytes = new Uint8Array(16)
@@ -21,8 +28,9 @@ export function createNonce(): string {
  * injected `<script>` never runs. Styles allow inline attributes: the UI
  * library positions popovers and the brand color is set with `style=`.
  * Images may come from the file store (signed HTTPS URLs; plain HTTP to
- * the local MinIO in development). The browser only talks to this origin
- * (the BFF); Google sign-in is a navigation, not a request.
+ * the local MinIO in development). The browser talks to this origin (the
+ * BFF) and, for online payments, Razorpay: its checkout script, its payment
+ * frame and its API (Google sign-in is a navigation, not a request).
  */
 export function contentSecurityPolicy(
   nonce: string,
@@ -35,9 +43,13 @@ export function contentSecurityPolicy(
       "'self'",
       `'nonce-${nonce}'`,
       "'strict-dynamic'",
+      // Ignored where 'strict-dynamic' is supported (our code adds the
+      // script); kept for older browsers.
+      RAZORPAY.checkout,
       ...(development ? ["'unsafe-eval'"] : []),
     ],
-    ["style-src", "'self'", "'unsafe-inline'"],
+    ["style-src", "'self'", "'unsafe-inline'", RAZORPAY.checkout],
+    ["frame-src", "'self'", RAZORPAY.api, RAZORPAY.checkout],
     [
       "img-src",
       "'self'",
@@ -47,7 +59,14 @@ export function contentSecurityPolicy(
       ...(development ? ["http:"] : []),
     ],
     ["font-src", "'self'", "data:"],
-    ["connect-src", "'self'", ...(development ? ["ws:"] : [])],
+    [
+      "connect-src",
+      "'self'",
+      RAZORPAY.api,
+      RAZORPAY.checkout,
+      RAZORPAY.lumberjack,
+      ...(development ? ["ws:"] : []),
+    ],
     ["object-src", "'none'"],
     ["base-uri", "'self'"],
     ["form-action", "'self'"],
@@ -67,9 +86,12 @@ export function staticSecurityHeaders({
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
     {
       key: "Permissions-Policy",
-      value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+      // Razorpay's frame may use the Payment Request API (UPI apps, cards).
+      value: `camera=(), microphone=(), geolocation=(), payment=(self "${RAZORPAY.api}" "${RAZORPAY.checkout}"), usb=()`,
     },
-    { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+    // Allow-popups: Razorpay opens bank and wallet pages in a popup and
+    // needs to hear back from them.
+    { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
     ...(httpsOnly
       ? [
           {
