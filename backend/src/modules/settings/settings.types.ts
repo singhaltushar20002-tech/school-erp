@@ -201,12 +201,20 @@ export interface FeesSettings {
   graceDays: number;
   /** Hide published results on the portal while fees are due. */
   blockResultsOnDues: boolean;
+  /** Parents may pay online in the portal (when a gateway is set up). */
+  onlinePayments: boolean;
+  /** Canteen wallets at or below this (minor units) alert the family once. */
+  walletLowBalance: number;
 }
 
 export const NOTIFICATION_EVENTS = [
   'absent',
   'feeDue',
   'paymentReceived',
+  'collectionOpened',
+  'walletTopup',
+  'canteenPurchase',
+  'walletLow',
   'resultPublished',
   'noticePublished',
 ] as const;

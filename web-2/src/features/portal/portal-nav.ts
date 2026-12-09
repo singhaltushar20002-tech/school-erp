@@ -5,6 +5,7 @@ import {
   HouseIcon,
   ReceiptTextIcon,
   TrophyIcon,
+  UtensilsIcon,
   type LucideIcon,
 } from "lucide-react"
 
@@ -27,6 +28,7 @@ export const PORTAL_NAV: PortalNavItem[] = [
   { id: "homework", href: "/student/homework", icon: BookOpenCheckIcon },
   { id: "results", href: "/student/results", icon: TrophyIcon },
   { id: "fees", href: "/student/fees", icon: ReceiptTextIcon },
+  { id: "canteen", href: "/student/canteen", icon: UtensilsIcon },
   { id: "notices", href: "/student/notices", icon: BellIcon },
 ]
 

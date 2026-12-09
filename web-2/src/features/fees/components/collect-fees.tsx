@@ -45,6 +45,7 @@ import {
 import { useDebouncedValue } from "~/hooks/use-debounced-value"
 import { isApiError } from "~/lib/api/errors"
 import { currencySymbol } from "~/lib/format"
+import { randomId } from "~/lib/random-id"
 import { cn } from "~/lib/utils"
 
 import {
@@ -52,7 +53,7 @@ import {
   COUNTER_CHANNELS,
   feeKeys,
   receiptPdfUrl,
-  type PaymentChannel,
+  type CounterChannel,
   type Receipt,
 } from "../api"
 
@@ -96,7 +97,7 @@ export function CollectFees() {
   )
 }
 
-function StudentSearch({ onPick }: { onPick: (id: string) => void }) {
+export function StudentSearch({ onPick }: { onPick: (id: string) => void }) {
   const t = useTranslations("fees.collect")
   const [search, setSearch] = useState("")
   const q = useDebouncedValue(search.trim(), 300)
@@ -197,10 +198,10 @@ function PayForm({
   const queryClient = useQueryClient()
   const due = statement.outstanding
   const [amount, setAmount] = useState(due > 0 ? String(due / 100) : "")
-  const [channel, setChannel] = useState<PaymentChannel>("cash")
+  const [channel, setChannel] = useState<CounterChannel>("cash")
   const [reference, setReference] = useState("")
   // One key per attempt: a retry after a network error is the same payment.
-  const [attempt, setAttempt] = useState(() => crypto.randomUUID())
+  const [attempt, setAttempt] = useState(() => randomId())
 
   const open = statement.invoices
     .filter((i) => i.status === "open" || i.status === "partially_paid")
@@ -221,7 +222,7 @@ function PayForm({
         attempt
       ),
     onSuccess: async (receipt) => {
-      setAttempt(crypto.randomUUID())
+      setAttempt(randomId())
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: feeKeys.all }),
         queryClient.invalidateQueries({

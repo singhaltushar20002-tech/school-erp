@@ -7,10 +7,13 @@ import { apiFetch, apiFetchPage } from "~/lib/api/client"
 // head-wise reports, and the defaulter list.
 
 export type PaymentChannel =
-  "cash" | "upi" | "cheque" | "card" | "bank_transfer" | "bank_slip"
+  "cash" | "upi" | "cheque" | "card" | "bank_transfer" | "bank_slip" | "online"
+
+/** What staff can record by hand (online comes only from the gateway). */
+export type CounterChannel = Exclude<PaymentChannel, "online">
 
 /** Modes offered at the counter, most used first. */
-export const COUNTER_CHANNELS: PaymentChannel[] = [
+export const COUNTER_CHANNELS: CounterChannel[] = [
   "cash",
   "upi",
   "cheque",

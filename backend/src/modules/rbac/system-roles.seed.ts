@@ -234,6 +234,8 @@ export const SYSTEM_ROLES: SystemRoleSeed[] = [
       P.LEDGER_READ,
       P.NOTICES_READ,
       P.DASHBOARD_ACCOUNTANT,
+      P.CANTEEN_SELL,
+      P.CANTEEN_MANAGE,
     ],
   },
   {

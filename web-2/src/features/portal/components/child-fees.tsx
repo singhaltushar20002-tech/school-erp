@@ -26,7 +26,9 @@ import {
   type PortalChild,
   type PortalPayment,
 } from "../api"
+import { ChildEvents } from "./child-events"
 import { ChildGate, PageFailed } from "./child-gate"
+import { PayOnline } from "./pay-online"
 
 /** `/student/fees`: what is due, every bill, and receipts to download. */
 export function ChildFees() {
@@ -71,6 +73,21 @@ function FeesBody({ child }: { child: PortalChild }) {
           <StatTile label={t("concession")} value={f.moneyShort(s.discounts)} />
         )}
       </StatGrid>
+
+      <PayOnline
+        // A new set of open bills (after paying) starts a fresh selection.
+        key={open.map((i) => i.id).join()}
+        studentId={child.studentId}
+        bills={open.map((i) => ({
+          id: i.id,
+          period: i.period,
+          dueDate: i.dueDate,
+          owed: i.lines.reduce((n, l) => n + l.outstanding, 0),
+          label: i.lines.map((l) => l.description).join(", "),
+        }))}
+      />
+
+      <ChildEvents studentId={child.studentId} />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>

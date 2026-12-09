@@ -56,6 +56,18 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | `SESSION_REVOKED` | Your session has ended. Please sign in again. |
 | `WRONG_PASSWORD` | Current password is incorrect |
 
+## canteen
+
+| Code | Message (English) |
+| ---- | ----------------- |
+| `CANTEEN_ALREADY_REVERSED` | This sale was already undone |
+| `CANTEEN_ITEM_UNKNOWN` | That item is not on the menu |
+| `CANTEEN_REVERSE_OLD` | Only today's sales can be undone at the counter |
+| `STUDENT_NOT_FOUND` | No student with that admission number |
+| `WALLET_DAILY_LIMIT` | Over today's spending limit |
+| `WALLET_FROZEN` | This wallet is frozen |
+| `WALLET_INSUFFICIENT` | Not enough balance |
+
 ## certificates
 
 | Code | Message (English) |
@@ -77,6 +89,19 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | Code | Message (English) |
 | ---- | ----------------- |
 | `CLASS_HAS_STUDENTS` | Students are enrolled in this class; it cannot be removed |
+
+## collections
+
+| Code | Message (English) |
+| ---- | ----------------- |
+| `COLLECTION_ALREADY_PAID` | Already paid: ask the school for a refund |
+| `COLLECTION_CLOSED` | This is closed for joining |
+| `COLLECTION_EMPTY` | These sections have no active students |
+| `COLLECTION_HAS_PAYMENTS` | Some families have paid: cancel their receipts (refund) first |
+| `COLLECTION_REQUIRED` | This payment is required |
+| `COLLECTION_WRONG_STATUS` | Not possible while the collection is ${c.status} |
+| `NO_CURRENT_YEAR` | There is no current session |
+| `SECTION_NOT_CURRENT` | Pick sections of the current session |
 
 ## common
 
@@ -180,6 +205,7 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | `INVOICE_HAS_PAYMENTS` | Payments are allocated to this invoice: cancel their receipts first |
 | `NOT_ENROLLED` | The student is not enrolled in the current session |
 | `NOT_PENDING` | The adjustment is ${adjustment.status} |
+| `ONLINE_RECEIPT` | Refund an online receipt from its payment order |
 | `PAYER_REQUIRED` | Give a student or a guardian |
 | `PAYMENT_EXCEEDS_DUE` | Only ${due} is due |
 | `PAYMENT_NOT_ALLOCATED` | Allocate the whole payment |
@@ -260,7 +286,6 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | ---- | ----------------- |
 | `COPY_NOT_AVAILABLE` | That copy is ${copy.status} |
 | `COPY_NOT_FOUND` | No copy with accession number "${dto.accessionNo}" |
-| `STUDENT_NOT_FOUND` | No student with ID "${dto.studentId}" |
 
 ## notices
 
@@ -285,6 +310,20 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | `CURRICULUM_SWITCH_HAS_STUDENTS` | The school has students; its curriculum template can no longer be switched |
 | `CURRICULUM_TEMPLATE_IN_USE` | The school uses the "${inUse}" curriculum template; only one can be applied |
 | `ONBOARDING_INCOMPLETE` | Finish the required setup steps first |
+
+## online-payments
+
+| Code | Message (English) |
+| ---- | ----------------- |
+| `GATEWAY_UNAVAILABLE` | This payment can no longer be checked here |
+| `INVOICE_NOT_PAYABLE` | Invoice ${invoice.number} has nothing to pay |
+| `NOTHING_DUE` | Nothing is due on these invoices |
+| `ONLINE_PAYMENTS_OFF` | Online payment is not available at this school |
+| `ORDER_NOT_REFUNDABLE` | This payment cannot be refunded |
+| `ORDER_NOT_REVIEWABLE` | Only a payment that needs review can be booked again |
+| `PAYMENT_AMOUNT_MISMATCH` | The captured amount does not match; refund it instead |
+| `PAYMENT_NOT_VERIFIED` | The payment could not be verified |
+| `REFUND_FAILED` | The gateway refused the refund |
 
 ## organizations
 

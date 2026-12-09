@@ -14,6 +14,10 @@ export const DISPATCHED_EVENTS = [
   DOMAIN_EVENTS.RESULTS_PUBLISHED,
   DOMAIN_EVENTS.PAYMENT_RECEIVED,
   DOMAIN_EVENTS.FEES_DUE_REMINDER,
+  DOMAIN_EVENTS.COLLECTION_OPENED,
+  DOMAIN_EVENTS.WALLET_TOPUP,
+  DOMAIN_EVENTS.WALLET_PURCHASE,
+  DOMAIN_EVENTS.WALLET_LOW,
 ] as const;
 
 /**
@@ -70,7 +74,7 @@ export class EventDispatcherService {
             student_name: s.fullName,
             result_name: text('resultName'),
           }),
-          (studentId) => `/portal/children/${studentId}/results`,
+          (studentId) => `/student/results?child=${studentId}`,
         );
         return;
       }
@@ -89,9 +93,49 @@ export class EventDispatcherService {
             receipt_number: text('receiptNumber'),
             student_name: names.join(', '),
           },
-          link: '/portal/payments',
+          link: '/student/fees',
           data: { receiptId: p.receiptId },
         });
+        return;
+      }
+      case DOMAIN_EVENTS.COLLECTION_OPENED: {
+        const { currency, numerals } = await this.settings.getSection('locale');
+        await this.perStudent(
+          p.studentIds as string[],
+          'collectionOpened',
+          (s) => ({
+            student_name: s.fullName,
+            title: text('title'),
+            amount: formatMoney(Number(p.amount), { currency, numerals }),
+            due_date: text('dueDate'),
+          }),
+          (studentId) => `/student/fees?child=${studentId}`,
+        );
+        return;
+      }
+      case DOMAIN_EVENTS.WALLET_TOPUP:
+      case DOMAIN_EVENTS.WALLET_PURCHASE:
+      case DOMAIN_EVENTS.WALLET_LOW: {
+        const { currency, numerals } = await this.settings.getSection('locale');
+        const money = (n: unknown) =>
+          formatMoney(Number(n), { currency, numerals });
+        const key =
+          event.type === DOMAIN_EVENTS.WALLET_TOPUP
+            ? 'walletTopup'
+            : event.type === DOMAIN_EVENTS.WALLET_PURCHASE
+              ? 'canteenPurchase'
+              : 'walletLow';
+        await this.perStudent(
+          [p.studentId as string],
+          key,
+          (s) => ({
+            student_name: s.fullName,
+            amount: money(p.amount ?? 0),
+            balance: money(p.balance),
+            items: text('items'),
+          }),
+          (studentId) => `/student/canteen?child=${studentId}`,
+        );
         return;
       }
       case DOMAIN_EVENTS.FEES_DUE_REMINDER: {
@@ -105,7 +149,7 @@ export class EventDispatcherService {
             amount: formatMoney(Number(p.outstanding), { currency, numerals }),
             due_date: text('dueDate'),
           }),
-          (studentId) => `/portal/children/${studentId}/fees`,
+          (studentId) => `/student/fees?child=${studentId}&pay=1`,
         );
         return;
       }
@@ -115,7 +159,13 @@ export class EventDispatcherService {
   /** One notification per student to the student's family. */
   private async perStudent(
     studentIds: string[],
-    key: 'resultPublished' | 'feeDue',
+    key:
+      | 'resultPublished'
+      | 'feeDue'
+      | 'collectionOpened'
+      | 'walletTopup'
+      | 'canteenPurchase'
+      | 'walletLow',
     vars: (s: { fullName: string }) => Record<string, string>,
     link: (studentId: string) => string,
   ): Promise<void> {

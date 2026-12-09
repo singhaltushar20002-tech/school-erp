@@ -96,10 +96,18 @@ export const DEFAULT_SETTINGS: OrgSettingsValues = {
     graceDays: 10,
     reminderDays: [3, 15],
     blockResultsOnDues: false,
+    onlinePayments: true,
+    walletLowBalance: 10000,
   },
   notifications: {
     events: Object.fromEntries(
-      NOTIFICATION_EVENTS.map((event) => [event, channels()]),
+      NOTIFICATION_EVENTS.map((event) => [
+        event,
+        // One email per canteen purchase would be too many: in-app only.
+        event === 'canteenPurchase'
+          ? { ...channels(), email: false }
+          : channels(),
+      ]),
     ) as OrgSettingsValues['notifications']['events'],
     smsSenderId: null,
   },

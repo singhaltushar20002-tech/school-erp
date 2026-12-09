@@ -58,6 +58,8 @@ interface AllSettings {
     graceDays: number
     reminderDays: number[]
     blockResultsOnDues: boolean
+    onlinePayments: boolean
+    walletLowBalance: number
   }
   notifications: {
     events: Record<string, { inApp: boolean; email: boolean; sms: boolean }>
@@ -91,6 +93,10 @@ const EVENTS = [
   "absent",
   "feeDue",
   "paymentReceived",
+  "collectionOpened",
+  "walletTopup",
+  "canteenPurchase",
+  "walletLow",
   "resultPublished",
   "noticePublished",
 ] as const
@@ -438,8 +444,10 @@ function FeesTab({ s }: { s: AllSettings }) {
     dueDay: String(s.fees.dueDay),
     graceDays: String(s.fees.graceDays),
     reminderDays: s.fees.reminderDays.join(", "),
+    walletLowBalance: String(s.fees.walletLowBalance / 100),
   })
   const [block, setBlock] = useState(s.fees.blockResultsOnDues)
+  const [online, setOnline] = useState(s.fees.onlinePayments)
   const num = (k: "billingDay" | "dueDay" | "graceDays", max: number) => (
     <Field id={`f-${k}`} label={t(k)} hint={t(`${k}Hint`)}>
       <Input
@@ -475,6 +483,26 @@ function FeesTab({ s }: { s: AllSettings }) {
           <Switch checked={block} onCheckedChange={(on) => setBlock(on)} />
           {t("blockResults")}
         </Label>
+        <Field
+          id="f-wallet-low"
+          label={t("walletLowBalance")}
+          hint={t("walletLowBalanceHint")}
+        >
+          <Input
+            id="f-wallet-low"
+            type="number"
+            min={0}
+            inputMode="numeric"
+            value={v.walletLowBalance}
+            onChange={(e) =>
+              setV((o) => ({ ...o, walletLowBalance: e.target.value }))
+            }
+          />
+        </Field>
+        <Label className="flex items-center gap-2 font-normal sm:col-span-2">
+          <Switch checked={online} onCheckedChange={(on) => setOnline(on)} />
+          {t("onlinePayments")}
+        </Label>
       </div>
       <SaveBar
         busy={save.isPending}
@@ -489,6 +517,11 @@ function FeesTab({ s }: { s: AllSettings }) {
               .map(Number)
               .filter((n) => Number.isInteger(n) && n > 0),
             blockResultsOnDues: block,
+            onlinePayments: online,
+            walletLowBalance: Math.max(
+              0,
+              Math.round(Number(v.walletLowBalance || 0) * 100)
+            ),
           })
         }
       />

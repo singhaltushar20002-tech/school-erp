@@ -280,6 +280,138 @@ export const portalPaymentsQuery = () =>
       apiFetch<PortalPayment[]>("/portal/payments", { signal }),
   })
 
+// --- Canteen wallet (backend/src/modules/canteen/) ----------------------
+
+export interface PortalWallet {
+  wallet: {
+    balance: number
+    dailyLimit: number | null
+    spentToday: number
+    canSpend: number
+    status: "active" | "frozen"
+    low: boolean
+  }
+  transactions: {
+    id: string
+    kind: "topup" | "purchase" | "reversal" | "refund"
+    amount: number
+    balanceAfter: number
+    description: string
+    createdAt: string
+    reversed: boolean
+  }[]
+}
+
+export const childWalletQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["portal", "children", id, "wallet"] as const,
+    queryFn: ({ signal }) =>
+      apiFetch<PortalWallet>(`${child(id)}/wallet`, { signal }),
+  })
+
+export const setChildWalletRules = (
+  id: string,
+  body: { dailyLimit?: number | null; status?: "active" | "frozen" }
+) => apiFetch<unknown>(`${child(id)}/wallet`, { method: "PATCH", body })
+
+/** Starts an online canteen top-up; open its checkout like a fee payment. */
+export const createTopupOrder = (
+  body: { studentId: string; amount: number },
+  idempotencyKey: string
+) =>
+  apiFetch<PaymentOrder>("/portal/payment-orders/topup", {
+    method: "POST",
+    body,
+    headers: { "idempotency-key": idempotencyKey },
+  })
+
+// --- Events, trips and activities (backend/src/modules/collections/) ----
+
+/** Something a child is part of beyond the regular fee. */
+export interface PortalCollection {
+  id: string
+  title: string
+  description: string | null
+  amount: number
+  dueDate: string
+  mode: "required" | "optional"
+  status: "open" | "closed"
+  memberStatus: "pending" | "billed" | "declined"
+  invoiceId: string | null
+  outstanding: number
+  paid: boolean
+}
+
+export const childCollectionsQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["portal", "children", id, "collections"] as const,
+    queryFn: ({ signal }) =>
+      apiFetch<PortalCollection[]>(`${child(id)}/collections`, { signal }),
+  })
+
+/** Joining bills the child; the bill then shows under Pay online. */
+export const joinCollection = (id: string, collectionId: string) =>
+  apiFetch<PortalCollection>(`${child(id)}/collections/${collectionId}/join`, {
+    method: "POST",
+  })
+
+export const declineCollection = (id: string, collectionId: string) =>
+  apiFetch<PortalCollection>(
+    `${child(id)}/collections/${collectionId}/decline`,
+    { method: "POST" }
+  )
+
+// --- Online payment (backend/src/modules/online-payments/) --------------
+
+export type PaymentOrderStatus = "created" | "paid" | "failed"
+
+/** An online payment attempt; `checkout` opens the gateway's checkout. */
+export interface PaymentOrder {
+  id: string
+  status: PaymentOrderStatus
+  amount: number
+  currency: string
+  /** `test` (pretend checkout) or `razorpay`. */
+  gateway: string
+  checkout: Record<string, unknown> | null
+  receiptIds: string[]
+  /** Paid but no longer owed: the school refunds it. */
+  excess: number
+  failureReason: string | null
+}
+
+export const paymentOptionsQuery = () =>
+  queryOptions({
+    queryKey: ["portal", "payment-options"] as const,
+    queryFn: ({ signal }) =>
+      apiFetch<{ enabled: boolean; gateway: string | null }>(
+        "/portal/payment-orders/options",
+        { signal }
+      ),
+    staleTime: 5 * 60_000,
+  })
+
+/** Pays these invoices in full. One key per attempt makes a retry safe. */
+export const createPaymentOrder = (
+  body: { studentIds: string[]; invoiceIds: string[] },
+  idempotencyKey: string
+) =>
+  apiFetch<PaymentOrder>("/portal/payment-orders", {
+    method: "POST",
+    body,
+    headers: { "idempotency-key": idempotencyKey },
+  })
+
+/** What the gateway's checkout handed back. */
+export const verifyPaymentOrder = (
+  id: string,
+  payload: Record<string, unknown>
+) =>
+  apiFetch<PaymentOrder>(`/portal/payment-orders/${id}/verify`, {
+    method: "POST",
+    body: { payload },
+  })
+
 export const portalNoticesQuery = () =>
   queryOptions({
     queryKey: childKeys.notices,

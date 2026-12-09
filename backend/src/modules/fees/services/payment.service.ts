@@ -29,6 +29,7 @@ import type { Payment, Receipt } from '../entities/payment.entity';
 import {
   InvoiceStatus,
   LedgerDirection,
+  PaymentChannel,
   PaymentStatus,
   ReceiptStatus,
 } from '../enums/fee.enum';
@@ -73,8 +74,12 @@ export class PaymentService {
     @Inject(TENANT_DATASOURCE) private readonly ds: TenantDataSourceProxy,
   ) {}
 
-  /** Records a payment, allocates it and issues the receipt. */
-  collect(dto: CreatePaymentDto) {
+  /**
+   * Records a payment, allocates it and issues the receipt. `receivedBy`
+   * overrides the signed-in user (null for online payments, which nobody
+   * at the school collected).
+   */
+  collect(dto: CreatePaymentDto, options: { receivedBy?: string | null } = {}) {
     return this.ds.runInTransaction(async () => {
       if (!!dto.studentId === !!dto.guardianId) {
         throw new BadRequestException({
@@ -113,7 +118,10 @@ export class PaymentService {
         throw err;
       }
 
-      const userId = this.context.current().userId;
+      const userId =
+        options.receivedBy !== undefined
+          ? options.receivedBy
+          : this.context.current().userId;
       const now = new Date();
       const today = await this.settings.today();
       const payment = await this.paymentRepo.saveNew({
@@ -195,8 +203,16 @@ export class PaymentService {
     });
   }
 
-  /** Cancels a receipt: reverses its payment and releases the allocations. */
-  cancelReceipt(id: string, reason: string) {
+  /**
+   * Cancels a receipt: reverses its payment and releases the allocations.
+   * An online receipt is cancelled only by the gateway refund
+   * (`allowOnline`), which runs first and talks to Razorpay.
+   */
+  cancelReceipt(
+    id: string,
+    reason: string,
+    options: { allowOnline?: boolean } = {},
+  ) {
     return this.ds.runInTransaction(async () => {
       const receipt = await this.receiptRepo.findOne({
         where: { id },
@@ -210,6 +226,12 @@ export class PaymentService {
         });
       }
       const payment = await this.paymentRepo.findByIdOrFail(receipt.paymentId);
+      if (payment.channel === PaymentChannel.ONLINE && !options.allowOnline) {
+        throw new ConflictException({
+          message: 'Refund an online receipt from its payment order',
+          code: 'ONLINE_RECEIPT',
+        });
+      }
       const allocations = await this.allocationRepo.find({
         where: { paymentId: payment.id, reversedAt: IsNull() },
       });
@@ -379,6 +401,19 @@ export class PaymentService {
     });
     if (!receipt) throw new NotFoundException(`Receipt "${id}" not found`);
     return this.receiptView(receipt);
+  }
+
+  /** Receipt id and number per payment id (online payment orders). */
+  async receiptsForPayments(
+    paymentIds: string[],
+  ): Promise<Map<string, { id: string; number: string }>> {
+    if (!paymentIds.length) return new Map();
+    const receipts = await this.receiptRepo.find({
+      where: { paymentId: In(paymentIds) },
+    });
+    return new Map(
+      receipts.map((r) => [r.paymentId, { id: r.id, number: r.number }]),
+    );
   }
 
   async receiptForPayment(paymentId: string) {

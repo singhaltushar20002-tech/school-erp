@@ -48,6 +48,46 @@ export const DEFAULT_TEMPLATES: Record<
       body: '{student_name} के लिए {amount} प्राप्त हुए (रसीद {receipt_number})। धन्यवाद।',
     },
   },
+  collectionOpened: {
+    en: {
+      subject: '{title}: {amount} for {student_name}',
+      body: '{title} for {student_name}: {amount}, due by {due_date}. Join or pay in the parent portal, or pay at the school office.',
+    },
+    hi: {
+      subject: '{title}: {student_name} के लिए {amount}',
+      body: '{student_name} के लिए {title}: {amount}, {due_date} तक देय। अभिभावक पोर्टल में शामिल हों या भुगतान करें, या विद्यालय कार्यालय में भुगतान करें।',
+    },
+  },
+  walletTopup: {
+    en: {
+      subject: 'Canteen top-up: {amount}',
+      body: "{amount} added to {student_name}'s canteen balance. Balance now {balance}.",
+    },
+    hi: {
+      subject: 'कैंटीन रिचार्ज: {amount}',
+      body: '{student_name} के कैंटीन बैलेंस में {amount} जोड़े गए। अब बैलेंस {balance} है।',
+    },
+  },
+  canteenPurchase: {
+    en: {
+      subject: '{student_name} spent {amount} at the canteen',
+      body: '{student_name} bought {items} for {amount}. Balance left {balance}.',
+    },
+    hi: {
+      subject: '{student_name} ने कैंटीन में {amount} खर्च किए',
+      body: '{student_name} ने {amount} में {items} लिया। बचा बैलेंस {balance}।',
+    },
+  },
+  walletLow: {
+    en: {
+      subject: "{student_name}'s canteen balance is low",
+      body: "{student_name}'s canteen balance is {balance}. Top it up in the parent portal or at the school office.",
+    },
+    hi: {
+      subject: '{student_name} का कैंटीन बैलेंस कम है',
+      body: '{student_name} का कैंटीन बैलेंस {balance} है। अभिभावक पोर्टल या विद्यालय कार्यालय में रिचार्ज करें।',
+    },
+  },
   resultPublished: {
     en: {
       subject: '{result_name} results are out',

@@ -83,6 +83,11 @@ export class UpdateFeesSettingsDto {
   reminderDays?: number[];
 
   @IsBoolean() blockResultsOnDues?: boolean;
+
+  @IsBoolean() onlinePayments?: boolean;
+
+  /** Minor units; 0 turns the alert off. */
+  @IsInt() @Min(0) @Max(10_000_000) walletLowBalance?: number;
 }
 
 export class UpdateSecuritySettingsDto {

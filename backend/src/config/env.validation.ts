@@ -82,6 +82,30 @@ export const envValidationSchema = Joi.object({
   MAIL_PASS: Joi.string().allow('').optional(),
   MAIL_FROM_NAME: Joi.string().optional(),
   MAIL_FROM_ADDRESS: Joi.string().optional(),
+  // Online payments: `test` (fake checkout, never in production),
+  // `razorpay`, or `none`. Unset: `test` in development, `none` in production.
+  PAYMENT_GATEWAY: Joi.string().when('NODE_ENV', {
+    is: 'production',
+    then: Joi.valid('none', 'razorpay').default('none'),
+    otherwise: Joi.valid('none', 'test', 'razorpay').default('test'),
+  }),
+  // Required together when PAYMENT_GATEWAY=razorpay. The key id is
+  // `rzp_test_…` or `rzp_live_…`; the same code talks to both.
+  RAZORPAY_KEY_ID: Joi.string().when('PAYMENT_GATEWAY', {
+    is: 'razorpay',
+    then: Joi.required(),
+    otherwise: Joi.optional(),
+  }),
+  RAZORPAY_KEY_SECRET: Joi.string().when('PAYMENT_GATEWAY', {
+    is: 'razorpay',
+    then: Joi.required(),
+    otherwise: Joi.optional(),
+  }),
+  RAZORPAY_WEBHOOK_SECRET: Joi.string().when('PAYMENT_GATEWAY', {
+    is: 'razorpay',
+    then: Joi.required(),
+    otherwise: Joi.optional(),
+  }),
   APP_URL: Joi.string().uri().optional(),
   ROOT_DOMAIN: Joi.string().hostname().optional(),
   // Host custom domains CNAME to; defaults to `schools.${ROOT_DOMAIN}`.

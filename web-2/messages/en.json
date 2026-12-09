@@ -425,7 +425,12 @@
       "substitutes": "Substitutes",
       "transport": "Transport",
       "library": "Library",
-      "payroll": "Payroll"
+      "payroll": "Payroll",
+      "events": "Events & trips",
+      "canteen": "Canteen",
+      "canteenCounter": "Counter",
+      "canteenWallets": "Wallets",
+      "canteenMenu": "Menu"
     }
   },
   "shell": {
@@ -594,7 +599,8 @@
         "card": "Card",
         "bank_slip": "Bank slip",
         "upi": "UPI",
-        "bank_transfer": "Bank transfer"
+        "bank_transfer": "Bank transfer",
+        "online": "Online"
       }
     },
     "onboarding": {
@@ -1048,7 +1054,8 @@
       "notices": "Notices",
       "homework": "Homework",
       "timetable": "Timetable",
-      "calendar": "Calendar"
+      "calendar": "Calendar",
+      "canteen": "Canteen"
     },
     "chooseChild": "Choose a child",
     "placement": "{className}, section {section}",
@@ -1197,6 +1204,71 @@
       "booksHint": "Please return books on time; late returns cost {fine} a day.",
       "overdue": "{n} days late",
       "due": "Due {date}"
+    },
+    "pay": {
+      "title": "Pay online",
+      "hint": "Pick the bills to pay. You get the receipt here and by message as soon as the payment goes through.",
+      "dueOn": "Due {date}",
+      "payAmount": "Pay {amount}",
+      "counterToo": "You can still pay at the school office.",
+      "startFailed": "The payment could not be started",
+      "closed": "Payment not completed. Nothing was charged.",
+      "paid": "{amount} paid",
+      "paidHint": "The receipt is under Receipts.",
+      "excess": "Part of this was already paid at the school. The school will refund the difference.",
+      "failed": "The payment did not go through",
+      "testTitle": "Test payment",
+      "testHint": "Demo mode: no real money moves. Choose what the bank would say.",
+      "testPay": "Pay (test)",
+      "testFail": "Decline (test)"
+    },
+    "events": {
+      "title": "Events, trips and activities",
+      "hint": "Join to get the bill; then pay it above, online or at the school office.",
+      "payBy": "pay by {date}",
+      "join": "Join · {amount}",
+      "noThanks": "No, thanks",
+      "changedMind": "Not going after all",
+      "joined": "Joined",
+      "joinedHint": "The bill is now under Pay online.",
+      "declined": "Noted: not joining",
+      "failed": "That didn't work",
+      "states": {
+        "pending": "Waiting for you",
+        "declined": "Not joining",
+        "paid": "Paid",
+        "unpaid": "To pay"
+      }
+    },
+    "canteen": {
+      "title": "{name}'s canteen",
+      "balance": "Canteen balance",
+      "lowHint": "Running low",
+      "spentToday": "Spent today",
+      "ofLimit": "of {limit} a day",
+      "frozenNote": "Spending is paused. Turn off Freeze below to let your child buy again.",
+      "topupTitle": "Add money",
+      "topupHint": "Pay online; the money is on the balance straight away.",
+      "topupOffice": "Add money at the school office.",
+      "otherAmount": "Amount ({symbol})",
+      "add": "Add {amount}",
+      "added": "{amount} added",
+      "notAdded": "The money wasn't added",
+      "rulesTitle": "Your rules",
+      "rulesHint": "Limit what your child can spend in a day, or pause spending (lost ID card).",
+      "dailyLimit": "Daily limit ({symbol})",
+      "noLimit": "No limit",
+      "save": "Save",
+      "saved": "Saved",
+      "notSaved": "Couldn't save",
+      "freeze": "Freeze: no spending",
+      "historyTitle": "What was bought",
+      "noHistory": "Nothing yet. Purchases and top-ups show here.",
+      "kinds": {
+        "topup": "Money added",
+        "reversal": "Undone",
+        "refund": "Refunded"
+      }
     }
   },
   "ui": {
@@ -1574,7 +1646,8 @@
       "cheque": "Cheque",
       "card": "Card",
       "bank_transfer": "Bank transfer",
-      "bank_slip": "Bank slip"
+      "bank_slip": "Bank slip",
+      "online": "Online"
     },
     "collect": {
       "title": "Collect fees",
@@ -1819,6 +1892,94 @@
       "requested": "Concession for {name} sent for approval",
       "requestFailed": "The concession could not be sent",
       "cancel": "Cancel"
+    },
+    "events": {
+      "pageTitle": "Events, trips and activities",
+      "pageDescription": "Collect money for anything beyond the regular fee. Parents pay online or at the office; every payment gets a receipt.",
+      "new": "New",
+      "empty": "Nothing yet",
+      "emptyBody": "Create one for a picnic, a trip, an exam fee or a club. Parents are told and can pay online.",
+      "title": "Title",
+      "titlePlaceholder": "Class 5 picnic to Nainital",
+      "description": "Details for parents (optional)",
+      "status": "Status",
+      "amount": "Amount",
+      "amountPer": "Amount per student ({symbol})",
+      "dueDate": "Pay by",
+      "progress": "Paid",
+      "paidOf": "{paid} of {billed} paid",
+      "waiting": "{n} not answered",
+      "mode": "Who pays",
+      "modes": {
+        "required": "Everyone",
+        "optional": "Those who join"
+      },
+      "modeHints": {
+        "required": "Every student of the chosen classes is billed when you open it (exam fee, ID card).",
+        "optional": "Parents choose to join in the portal; joining bills the child (trip, picnic, club)."
+      },
+      "who": "Classes",
+      "statuses": {
+        "draft": "Draft",
+        "open": "Open",
+        "closed": "Closed",
+        "cancelled": "Cancelled"
+      },
+      "newTitle": "New event or activity",
+      "newHint": "Saved as a draft. Nothing is billed and nobody is told until you open it.",
+      "saveDraft": "Save draft",
+      "cancel": "Cancel",
+      "created": "Draft saved",
+      "failed": "That didn't work",
+      "back": "All events and activities",
+      "dueOn": "pay by {date}",
+      "delete": "Delete draft",
+      "deleted": "Draft deleted",
+      "open": "Open for joining",
+      "openBill": "Open and bill",
+      "opened": "Opened: parents can join now",
+      "openedBilled": "Opened: every student is billed",
+      "remind": "Remind unpaid",
+      "reminded": "Reminders are on their way",
+      "close": "Stop joining",
+      "closedMsg": "Closed for joining",
+      "cancelAll": "Call it off",
+      "cancelled": "Called off: unpaid bills cancelled",
+      "draftRequired": "When you open this, every student of the chosen classes gets a bill and their parents are told.",
+      "draftOptional": "When you open this, parents of the chosen classes are told and can join; joining bills their child.",
+      "collected": "Collected",
+      "ofExpected": "of {amount} billed",
+      "outstanding": "Still due",
+      "paidStudents": "Students paid",
+      "answers": "Not answered yet",
+      "declinedN": "{n} said no",
+      "show": "Show",
+      "filters": {
+        "all": "Everyone",
+        "unpaid": "Billed, not paid",
+        "paid": "Paid",
+        "pending": "Not answered",
+        "declined": "Said no"
+      },
+      "student": "Student",
+      "classSection": "Class",
+      "state": "State",
+      "actions": "Actions",
+      "bill": "Bill",
+      "billedOne": "{name} billed",
+      "collect": "Collect",
+      "memberStates": {
+        "pending": "Not answered",
+        "declined": "Said no",
+        "paid": "Paid",
+        "unpaid": "Unpaid"
+      },
+      "cancelTitle": "Call it off?",
+      "cancelHint": "Every unpaid bill is cancelled. If anyone has paid, cancel those receipts (refund) first.",
+      "reason": "Reason",
+      "keep": "Keep it",
+      "cancelConfirm": "Call it off",
+      "wholeClass": "All of {name}"
     }
   },
   "leaves": {
@@ -3159,7 +3320,11 @@
       "feeDue": "Fee due reminder",
       "paymentReceived": "Payment receipt",
       "resultPublished": "Result published",
-      "noticePublished": "New notice"
+      "noticePublished": "New notice",
+      "collectionOpened": "Event or trip to pay for",
+      "walletTopup": "Canteen top-up",
+      "canteenPurchase": "Canteen purchase",
+      "walletLow": "Canteen balance low"
     },
     "log": {
       "pageTitle": "Communication log",
@@ -3367,7 +3532,10 @@
       "graceDaysHint": "Days after the due date before a late fine.",
       "reminderDays": "Reminders (days after due)",
       "reminderDaysHint": "For example 3, 15.",
-      "blockResults": "Hold back report cards while fees are overdue"
+      "blockResults": "Hold back report cards while fees are overdue",
+      "onlinePayments": "Parents can pay fees online in the parent portal",
+      "walletLowBalance": "Canteen low-balance alert (₹)",
+      "walletLowBalanceHint": "Parents are told once when a child's canteen balance falls to this. 0 turns it off."
     },
     "notifications": {
       "hint": "Which automatic messages go out, and how.",
@@ -3654,6 +3822,94 @@
       "field": "Field",
       "before": "Before",
       "after": "After"
+    }
+  },
+  "canteen": {
+    "counter": {
+      "title": "Canteen counter",
+      "description": "Scan or type the admission number, tap what the child took, and charge their canteen balance.",
+      "salesToday": "Sales today",
+      "salesCount": "{n} sales",
+      "topupsToday": "Top-ups today",
+      "scanTitle": "Scan the ID card",
+      "scanHint": "Scan the card's barcode or type the admission number, then press Enter.",
+      "admissionNumber": "Admission number",
+      "find": "Find",
+      "notFound": "Student not found",
+      "frozen": "Frozen",
+      "low": "Low balance",
+      "balance": "Balance",
+      "canSpend": "Can spend now",
+      "limitLine": "Spent {spent} of today's {limit} limit",
+      "todaySales": "Today's sales",
+      "undo": "Undo {what}",
+      "undone": "Sale undone, money back on the balance",
+      "undoFailed": "Couldn't undo",
+      "nextStudent": "Next student",
+      "whatTheyTook": "What they took",
+      "noMenu": "No menu yet. Add items under Canteen → Menu, or use Other item.",
+      "otherItem": "Other item",
+      "price": "Price ({symbol})",
+      "add": "Add",
+      "less": "One less {name}",
+      "more": "One more {name}",
+      "total": "Total",
+      "tooMuch": "More than this child can spend now (balance or daily limit).",
+      "frozenHint": "This wallet is frozen.",
+      "charge": "Charge {amount}",
+      "charged": "Charged {amount}",
+      "balanceNow": "Balance now {amount}",
+      "chargeFailed": "Couldn't charge"
+    },
+    "wallets": {
+      "title": "Canteen wallets",
+      "description": "Every student's canteen balance. Take cash or UPI top-ups here, refund, set daily limits or freeze a wallet.",
+      "search": "Name or admission number",
+      "onlyLow": "Only low balances",
+      "empty": "No wallets yet",
+      "emptyBody": "A wallet appears when a parent tops up or the office adds money.",
+      "student": "Student",
+      "balance": "Balance",
+      "limit": "Daily limit",
+      "actions": "Actions",
+      "frozen": "Frozen",
+      "low": "Low",
+      "topup": "Add money",
+      "rules": "Limit",
+      "refund": "Refund",
+      "topupTitle": "Add money for {name}",
+      "refundTitle": "Refund to {name}'s family",
+      "rulesTitle": "Spending rules for {name}",
+      "balanceNow": "Balance now {amount}",
+      "amount": "Amount ({symbol})",
+      "paidBy": "Paid by",
+      "cash": "Cash",
+      "upi": "UPI",
+      "upiRef": "UPI reference",
+      "reason": "Reason",
+      "limitLabel": "Daily limit ({symbol})",
+      "noLimit": "No limit",
+      "freeze": "Freeze (no spending)",
+      "cancel": "Cancel",
+      "topupConfirm": "Add money",
+      "refundConfirm": "Refund",
+      "rulesConfirm": "Save",
+      "topupDone": "Money added",
+      "refundDone": "Refunded",
+      "rulesDone": "Saved",
+      "failed": "That didn't work"
+    },
+    "menu": {
+      "title": "Canteen menu",
+      "description": "Items and prices shown as quick buttons at the counter.",
+      "name": "Item",
+      "namePlaceholder": "Samosa",
+      "price": "Price ({symbol})",
+      "add": "Add",
+      "empty": "Nothing on the menu yet.",
+      "onSale": "On sale",
+      "remove": "Remove {name}",
+      "failed": "That didn't work"
     }
   }
 }

@@ -66,7 +66,14 @@ export enum PaymentChannel {
   BANK_SLIP = 'bank_slip',
   UPI = 'upi',
   BANK_TRANSFER = 'bank_transfer',
+  /** Paid by a parent through the payment gateway (never entered by hand). */
+  ONLINE = 'online',
 }
+
+/** What staff may record at the counter: everything but `online`. */
+export const COUNTER_CHANNELS = Object.values(PaymentChannel).filter(
+  (c) => c !== PaymentChannel.ONLINE,
+);
 
 export enum PaymentStatus {
   COMPLETED = 'completed',

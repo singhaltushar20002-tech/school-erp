@@ -52,6 +52,7 @@ describe("message catalogs", () => {
         // UPI is the payment system's own name.
         "dashboard.finance.channels.upi",
         "fees.channels.upi",
+        "canteen.wallets.upi",
         // An accession number format, the same in every language.
         "library.accessionPlaceholder",
         // An example web address, the same in every language.
