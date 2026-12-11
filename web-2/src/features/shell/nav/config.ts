@@ -165,6 +165,11 @@ export const NAV: NavCategory[] = [
             href: "/dashboard/quizzes",
             permission: "homework:read",
           },
+          {
+            id: "diary",
+            href: "/dashboard/diary",
+            permission: "homework:read",
+          },
         ],
       },
       {

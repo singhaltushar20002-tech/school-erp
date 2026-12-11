@@ -126,6 +126,16 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | ---- | ----------------- |
 | `NOT_A_STAFF_ROLE` | A designation can only default to a staff role |
 
+## diary
+
+| Code | Message (English) |
+| ---- | ----------------- |
+| `DIARY_ALREADY_REPLIED` | Already replied |
+| `DIARY_ALREADY_SEEN` | Families have already seen it |
+| `DIARY_FILE_INVALID` | Attach files uploaded for the diary |
+| `DIARY_REPLY_NOT_ALLOWED` | This note doesn't take replies |
+| `DIARY_STUDENT_NOT_IN_SECTION` | Every student must be in the section |
+
 ## employees
 
 | Code | Message (English) |

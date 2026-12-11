@@ -220,6 +220,8 @@ export const NOTIFICATION_EVENTS = [
   'homeworkChecked',
   'quizPublished',
   'quizResult',
+  'diaryPosted',
+  'diaryReply',
   'resultPublished',
   'noticePublished',
 ] as const;

@@ -17,6 +17,8 @@ export const EVENTS = [
   "homeworkChecked",
   "quizPublished",
   "quizResult",
+  "diaryPosted",
+  "diaryReply",
   "resultPublished",
   "noticePublished",
 ] as const
@@ -115,6 +117,8 @@ export const PLACEHOLDERS: Record<NotificationEvent, string[]> = {
   homeworkChecked: ["student_name", "title", "grade"],
   quizPublished: ["student_name", "subject", "kind", "title", "opens", "closes"],
   quizResult: ["student_name", "title", "score", "total"],
+  diaryPosted: ["student_name", "title", "author"],
+  diaryReply: ["parent", "student_name", "title"],
   resultPublished: ["student_name", "result_name"],
   noticePublished: ["title", "summary"],
 }

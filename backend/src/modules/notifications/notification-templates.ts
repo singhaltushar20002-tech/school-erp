@@ -138,6 +138,26 @@ export const DEFAULT_TEMPLATES: Record<
       body: '{student_name} ने {title} में {total} में से {score} अंक प्राप्त किए।',
     },
   },
+  diaryPosted: {
+    en: {
+      subject: 'Diary note for {student_name}: {title}',
+      body: '{author} wrote in the school diary: {title}. Read it and sign it as seen in the parent portal.',
+    },
+    hi: {
+      subject: '{student_name} के लिए डायरी नोट: {title}',
+      body: '{author} ने स्कूल डायरी में लिखा: {title}। अभिभावक पोर्टल में पढ़ें और देखा हुआ चिह्नित करें।',
+    },
+  },
+  diaryReply: {
+    en: {
+      subject: 'Reply from {parent} about {student_name}',
+      body: '{parent} replied to your diary note "{title}".',
+    },
+    hi: {
+      subject: '{student_name} के बारे में {parent} का जवाब',
+      body: '{parent} ने आपके डायरी नोट "{title}" का जवाब दिया।',
+    },
+  },
   resultPublished: {
     en: {
       subject: '{result_name} results are out',

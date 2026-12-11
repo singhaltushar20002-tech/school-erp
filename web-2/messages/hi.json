@@ -433,7 +433,8 @@
       "canteenMenu": "मेन्यू",
       "learning": "अध्ययन",
       "studyMaterials": "अध्ययन सामग्री",
-      "quizzes": "क्विज़ और परीक्षाएँ"
+      "quizzes": "क्विज़ और परीक्षाएँ",
+      "diary": "स्कूल डायरी"
     }
   },
   "shell": {
@@ -1058,7 +1059,8 @@
       "homework": "गृहकार्य",
       "timetable": "समय-सारणी",
       "calendar": "कैलेंडर",
-      "canteen": "कैंटीन"
+      "canteen": "कैंटीन",
+      "diary": "डायरी"
     },
     "chooseChild": "बच्चा चुनें",
     "placement": "{className}, सेक्शन {section}",
@@ -1336,6 +1338,32 @@
       "submittedOn": "{when} को जमा की",
       "answersLater": "सही उत्तर बाद में दिखेंगे।",
       "back": "होमवर्क पर वापस"
+    },
+    "diary": {
+      "title": "{name} की डायरी",
+      "none": "शिक्षकों का अभी कोई नोट नहीं।",
+      "toSign": "{n} नोट पर आपके हस्ताक्षर बाकी हैं।",
+      "categories": {
+        "note": "नोट",
+        "reminder": "याद दिलाना",
+        "event": "कार्यक्रम",
+        "behaviour": "व्यवहार",
+        "achievement": "उपलब्धि",
+        "health": "स्वास्थ्य",
+        "other": "अन्य"
+      },
+      "from": "{name} की ओर से",
+      "seen": "देखा",
+      "signedBy": "{name} ने {when} को हस्ताक्षर किए",
+      "yourReply": "आपका जवाब",
+      "replyLabel": "जवाब",
+      "replyPlaceholder": "शिक्षक को जवाब लिखें (वैकल्पिक)",
+      "signAndReply": "हस्ताक्षर करें और जवाब दें",
+      "sendReply": "जवाब भेजें",
+      "sign": "देखा हुआ चिह्नित करें",
+      "signed": "देखा हुआ चिह्नित किया",
+      "replied": "जवाब भेजा गया",
+      "failed": "यह नहीं हो पाया"
     }
   },
   "ui": {
@@ -3410,7 +3438,9 @@
       "materialPosted": "नई अध्ययन सामग्री",
       "homeworkChecked": "गृहकार्य जाँचा गया",
       "quizPublished": "नई क्विज़ या परीक्षा",
-      "quizResult": "क्विज़ का परिणाम"
+      "quizResult": "क्विज़ का परिणाम",
+      "diaryPosted": "नया डायरी नोट",
+      "diaryReply": "डायरी नोट का जवाब"
     },
     "log": {
       "pageTitle": "संदेश लॉग",
@@ -4143,5 +4173,58 @@
     "marksSaved": "अंक सहेजे गए",
     "saveMarks": "अंक सहेजें",
     "cancel": "रद्द करें"
+  },
+  "diary": {
+    "title": "स्कूल डायरी",
+    "description": "परिवारों के लिए नोट। उन्हें तुरंत सूचना जाती है, वे देखा हुआ चिह्नित करते हैं और जवाब दे सकते हैं।",
+    "detailTitle": "डायरी नोट",
+    "section": "सेक्शन",
+    "allSections": "सभी सेक्शन",
+    "category": "श्रेणी",
+    "allCategories": "सभी श्रेणियाँ",
+    "categories": {
+      "note": "नोट",
+      "reminder": "याद दिलाना",
+      "event": "कार्यक्रम",
+      "behaviour": "व्यवहार",
+      "achievement": "उपलब्धि",
+      "health": "स्वास्थ्य",
+      "other": "अन्य"
+    },
+    "write": "नोट लिखें",
+    "empty": "अभी कोई डायरी नोट नहीं",
+    "emptyBody": "किसी सेक्शन या कुछ विद्यार्थियों के परिवारों को नोट लिखें।",
+    "someStudents": "{n} विद्यार्थी",
+    "seenBy": "किसने देखा",
+    "repliesLabel": "जवाब",
+    "writeTitle": "डायरी में लिखें",
+    "writeHint": "परिवारों को ऐप और ईमेल से तुरंत सूचना जाती है।",
+    "pick": "चुनें…",
+    "wholeSection": "पूरा सेक्शन",
+    "students": "विद्यार्थी",
+    "titleLabel": "शीर्षक",
+    "titlePlaceholder": "जैसे शुक्रवार को खेल दिवस",
+    "message": "संदेश",
+    "askSignature": "परिवारों से देखा हुआ चिह्नित करने को कहें",
+    "allowReply": "परिवारों को जवाब देने दें",
+    "attach": "फ़ाइलें जोड़ें (वैकल्पिक)",
+    "filesChosen": "{n} फ़ाइलें चुनी गईं",
+    "cancel": "रद्द करें",
+    "send": "भेजें",
+    "sending": "भेज रहे हैं…",
+    "sent": "परिवारों को भेजा गया",
+    "failed": "यह नहीं हो पाया",
+    "deleted": "हटा दिया गया",
+    "delete": "हटाएँ",
+    "deleteConfirm": "यह नोट हटाएँ? परिवार इसे फिर नहीं देख पाएँगे।",
+    "repliesHeading": "जवाब ({n})",
+    "aboutStudent": "{name} के बारे में",
+    "seenCount": "{total} में से {seen} ने देखा",
+    "sentTo": "{n} परिवारों को भेजा गया",
+    "roll": "रोल",
+    "student": "विद्यार्थी",
+    "seenColumn": "देखा",
+    "seen": "देखा",
+    "notSeen": "अभी नहीं"
   }
 }

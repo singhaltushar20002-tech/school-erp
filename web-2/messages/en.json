@@ -433,7 +433,8 @@
       "canteenMenu": "Menu",
       "learning": "Learning",
       "studyMaterials": "Study material",
-      "quizzes": "Quizzes and tests"
+      "quizzes": "Quizzes and tests",
+      "diary": "School diary"
     }
   },
   "shell": {
@@ -1058,7 +1059,8 @@
       "homework": "Homework",
       "timetable": "Timetable",
       "calendar": "Calendar",
-      "canteen": "Canteen"
+      "canteen": "Canteen",
+      "diary": "Diary"
     },
     "chooseChild": "Choose a child",
     "placement": "{className}, section {section}",
@@ -1336,6 +1338,32 @@
       "submittedOn": "Handed in {when}",
       "answersLater": "The right answers will show later.",
       "back": "Back to homework"
+    },
+    "diary": {
+      "title": "{name}'s diary",
+      "none": "No notes from the teachers yet.",
+      "toSign": "{n, plural, one {# note needs} other {# notes need}} your signature.",
+      "categories": {
+        "note": "Note",
+        "reminder": "Reminder",
+        "event": "Event",
+        "behaviour": "Behaviour",
+        "achievement": "Achievement",
+        "health": "Health",
+        "other": "Other"
+      },
+      "from": "From {name}",
+      "seen": "Seen",
+      "signedBy": "Signed by {name} on {when}",
+      "yourReply": "Your reply",
+      "replyLabel": "Reply",
+      "replyPlaceholder": "Write a reply to the teacher (optional)",
+      "signAndReply": "Sign and reply",
+      "sendReply": "Send reply",
+      "sign": "Sign as seen",
+      "signed": "Signed as seen",
+      "replied": "Reply sent",
+      "failed": "That didn't work"
     }
   },
   "ui": {
@@ -3410,7 +3438,9 @@
       "materialPosted": "New study material",
       "homeworkChecked": "Homework checked",
       "quizPublished": "New quiz or test",
-      "quizResult": "Quiz result"
+      "quizResult": "Quiz result",
+      "diaryPosted": "New diary note",
+      "diaryReply": "Reply to a diary note"
     },
     "log": {
       "pageTitle": "Communication log",
@@ -4143,5 +4173,58 @@
     "marksSaved": "Marks saved",
     "saveMarks": "Save marks",
     "cancel": "Cancel"
+  },
+  "diary": {
+    "title": "School diary",
+    "description": "Notes to families. They're told at once, sign them as seen and can reply.",
+    "detailTitle": "Diary note",
+    "section": "Section",
+    "allSections": "All sections",
+    "category": "Category",
+    "allCategories": "All categories",
+    "categories": {
+      "note": "Note",
+      "reminder": "Reminder",
+      "event": "Event",
+      "behaviour": "Behaviour",
+      "achievement": "Achievement",
+      "health": "Health",
+      "other": "Other"
+    },
+    "write": "Write a note",
+    "empty": "No diary notes yet",
+    "emptyBody": "Write a note to the families of a section or of some students.",
+    "someStudents": "{n, plural, one {# student} other {# students}}",
+    "seenBy": "Seen by",
+    "repliesLabel": "Replies",
+    "writeTitle": "Write in the diary",
+    "writeHint": "Families are told straight away in the app and by email.",
+    "pick": "Choose…",
+    "wholeSection": "The whole section",
+    "students": "Students",
+    "titleLabel": "Title",
+    "titlePlaceholder": "e.g. Sports day on Friday",
+    "message": "Message",
+    "askSignature": "Ask families to sign it as seen",
+    "allowReply": "Let families reply",
+    "attach": "Attach files (optional)",
+    "filesChosen": "{n, plural, one {# file} other {# files}} chosen",
+    "cancel": "Cancel",
+    "send": "Send",
+    "sending": "Sending…",
+    "sent": "Sent to families",
+    "failed": "That didn't work",
+    "deleted": "Deleted",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this note? Families won't see it any more.",
+    "repliesHeading": "Replies ({n})",
+    "aboutStudent": "about {name}",
+    "seenCount": "Seen by {seen} of {total}",
+    "sentTo": "Sent to {n, plural, one {# family} other {# families}}",
+    "roll": "Roll",
+    "student": "Student",
+    "seenColumn": "Seen",
+    "seen": "Seen",
+    "notSeen": "Not yet"
   }
 }

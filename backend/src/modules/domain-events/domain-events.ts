@@ -36,6 +36,13 @@ export const DOMAIN_EVENTS = {
   QUIZ_PUBLISHED: 'quiz.published',
   QUIZ_RESULT: 'quiz.result',
   /**
+   * School diary. Posted: `entryId`, `studentIds`, `title`, `author`,
+   * `category`. Reply: `entryId`, `teacherId`, `studentId`, `title`,
+   * `parent`.
+   */
+  DIARY_POSTED: 'diary.posted',
+  DIARY_REPLY: 'diary.reply',
+  /**
    * Canteen wallet events. Payload: `studentId`, `amount`, `balance`, plus
    * `items` (purchase) or `channel` (top-up). Families are told.
    */

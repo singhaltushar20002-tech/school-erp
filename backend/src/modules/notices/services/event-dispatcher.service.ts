@@ -23,6 +23,8 @@ export const DISPATCHED_EVENTS = [
   DOMAIN_EVENTS.HOMEWORK_CHECKED,
   DOMAIN_EVENTS.QUIZ_PUBLISHED,
   DOMAIN_EVENTS.QUIZ_RESULT,
+  DOMAIN_EVENTS.DIARY_POSTED,
+  DOMAIN_EVENTS.DIARY_REPLY,
 ] as const;
 
 /**
@@ -219,6 +221,36 @@ export class EventDispatcherService {
         );
         return;
       }
+      case DOMAIN_EVENTS.DIARY_POSTED: {
+        await this.perStudent(
+          p.studentIds as string[],
+          'diaryPosted',
+          (s) => ({
+            student_name: s.fullName,
+            title: text('title'),
+            author: text('author'),
+          }),
+          (studentId) => `/student/diary?child=${studentId}`,
+        );
+        return;
+      }
+      case DOMAIN_EVENTS.DIARY_REPLY: {
+        const [student] = await this.students.findManyByIds([
+          p.studentId as string,
+        ]);
+        await this.notifications.notify({
+          userIds: [p.teacherId as string],
+          key: 'diaryReply',
+          vars: {
+            parent: text('parent'),
+            student_name: student?.fullName ?? '',
+            title: text('title'),
+          },
+          link: `/dashboard/diary/${text('entryId')}`,
+          data: { entryId: text('entryId') },
+        });
+        return;
+      }
       case DOMAIN_EVENTS.FEES_DUE_REMINDER: {
         const { currency, numerals } = await this.settings.getSection('locale');
         await this.perStudent(
@@ -251,7 +283,8 @@ export class EventDispatcherService {
       | 'materialPosted'
       | 'homeworkChecked'
       | 'quizPublished'
-      | 'quizResult',
+      | 'quizResult'
+      | 'diaryPosted',
     vars: (s: { fullName: string }) => Record<string, string>,
     link: (studentId: string) => string,
   ): Promise<void> {

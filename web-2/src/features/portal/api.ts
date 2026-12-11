@@ -661,3 +661,41 @@ export const submitQuiz = (
     `${child(id)}/quizzes/attempts/${attemptId}/submit`,
     { method: "POST", body: { answers } }
   )
+
+// --- School diary ---------------------------------------------------------
+
+export interface PortalDiaryNote {
+  id: string
+  category:
+    | "note"
+    | "reminder"
+    | "event"
+    | "behaviour"
+    | "achievement"
+    | "health"
+    | "other"
+  title: string
+  body: string
+  entryDate: string
+  authorName: string
+  needsSignature: boolean
+  allowReply: boolean
+  files: { fileId: string; name: string; url: string }[]
+  seenAt: string | null
+  signerName: string | null
+  reply: string | null
+}
+
+export const childDiaryQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["portal", "children", id, "diary"] as const,
+    queryFn: ({ signal }) =>
+      apiFetch<PortalDiaryNote[]>(`${child(id)}/diary`, { signal }),
+  })
+
+/** Signs the note as seen (once), with an optional reply. */
+export const signDiaryNote = (id: string, entryId: string, reply?: string) =>
+  apiFetch<PortalDiaryNote>(`${child(id)}/diary/${entryId}/seen`, {
+    method: "POST",
+    body: reply ? { reply } : {},
+  })
