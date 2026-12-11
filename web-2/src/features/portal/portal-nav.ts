@@ -37,6 +37,7 @@ export const PORTAL_NAV: PortalNavItem[] = [
 /** Pages without a tab of their own, shown under another tab. */
 const UNDER: Record<string, string> = {
   "/student/quizzes": "/student/homework",
+  "/student/olympiads": "/student/homework",
 }
 
 /** The nav item a path belongs to (Home only for `/student` itself). */

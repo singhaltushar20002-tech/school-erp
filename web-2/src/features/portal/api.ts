@@ -699,3 +699,46 @@ export const signDiaryNote = (id: string, entryId: string, reply?: string) =>
     method: "POST",
     body: reply ? { reply } : {},
   })
+
+// --- Olympiads --------------------------------------------------------------
+
+export interface PortalOlympiad {
+  id: string
+  title: string
+  organiser: string
+  subject: string
+  description: string
+  website: string | null
+  examDate: string
+  registrationDeadline: string
+  /** Minor units; 0 = free. */
+  fee: number
+  status: "open" | "closed" | "cancelled"
+  files: { fileId: string; name: string; url: string }[]
+  canRegister: boolean
+  registration: {
+    status: "registered" | "withdrawn"
+    registeredAt: string
+    invoiceId: string | null
+    outstanding: number
+    paid: boolean
+    canWithdraw: boolean
+  } | null
+}
+
+export const childOlympiadsQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["portal", "children", id, "olympiads"] as const,
+    queryFn: ({ signal }) =>
+      apiFetch<PortalOlympiad[]>(`${child(id)}/olympiads`, { signal }),
+  })
+
+export const olympiadRegistration = (
+  id: string,
+  olympiadId: string,
+  action: "register" | "withdraw"
+) =>
+  apiFetch<PortalOlympiad>(`${child(id)}/olympiads/${olympiadId}/${action}`, {
+    method: "POST",
+    body: {},
+  })

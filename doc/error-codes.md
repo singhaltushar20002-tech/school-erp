@@ -318,6 +318,18 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | `INVALID_INTENT` | intent must be signin or signup |
 | `INVALID_RETURN_HOST` | Signup starts on the product domain |
 
+## olympiads
+
+| Code | Message (English) |
+| ---- | ----------------- |
+| `OLYMPIAD_ALREADY_PAID` | Already paid: ask the school for a refund |
+| `OLYMPIAD_DATES_INVALID` | The registration deadline has passed |
+| `OLYMPIAD_FEE_NEEDS_BILLING` | An olympiad with a fee bills families: someone who can bill fees must publish it |
+| `OLYMPIAD_FILE_INVALID` | Attach files uploaded for the olympiad |
+| `OLYMPIAD_HAS_PAYMENTS` | Some families have paid: cancel their receipts (refund) first |
+| `OLYMPIAD_REGISTRATION_CLOSED` | Registration is closed |
+| `OLYMPIAD_WRONG_STATUS` | Not possible while the olympiad is ${o.status} |
+
 ## onboarding
 
 | Code | Message (English) |

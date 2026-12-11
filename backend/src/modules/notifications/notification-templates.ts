@@ -138,6 +138,26 @@ export const DEFAULT_TEMPLATES: Record<
       body: '{student_name} ने {title} में {total} में से {score} अंक प्राप्त किए।',
     },
   },
+  olympiadPublished: {
+    en: {
+      subject: '{title} for {student_name}: register by {deadline}',
+      body: '{organiser} {title} on {exam_date}. Fee: {fee}. Register {student_name} by {deadline} in the parent portal, where you can also see the syllabus and sample papers.',
+    },
+    hi: {
+      subject: '{student_name} के लिए {title}: {deadline} तक पंजीकरण करें',
+      body: '{organiser} की {title} {exam_date} को। शुल्क: {fee}। {student_name} का पंजीकरण {deadline} तक अभिभावक पोर्टल में करें, जहाँ पाठ्यक्रम और नमूना प्रश्नपत्र भी देख सकते हैं।',
+    },
+  },
+  olympiadCancelled: {
+    en: {
+      subject: '{title} is cancelled',
+      body: '{title}, which {student_name} was registered for, is cancelled: {reason}. Any unpaid fee bill has been cancelled.',
+    },
+    hi: {
+      subject: '{title} रद्द हो गई है',
+      body: '{title}, जिसके लिए {student_name} पंजीकृत था/थी, रद्द हो गई है: {reason}। बकाया शुल्क बिल रद्द कर दिया गया है।',
+    },
+  },
   diaryPosted: {
     en: {
       subject: 'Diary note for {student_name}: {title}',

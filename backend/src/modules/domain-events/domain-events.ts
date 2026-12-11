@@ -42,6 +42,8 @@ export const DOMAIN_EVENTS = {
    */
   DIARY_POSTED: 'diary.posted',
   DIARY_REPLY: 'diary.reply',
+  OLYMPIAD_PUBLISHED: 'olympiad.published',
+  OLYMPIAD_CANCELLED: 'olympiad.cancelled',
   /**
    * Canteen wallet events. Payload: `studentId`, `amount`, `balance`, plus
    * `items` (purchase) or `channel` (top-up). Families are told.

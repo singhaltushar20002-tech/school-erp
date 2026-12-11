@@ -57,6 +57,7 @@ import { CollectionModule } from '~/modules/collections/collection.module';
 import { CanteenModule } from '~/modules/canteen/canteen.module';
 import { QuizModule } from '~/modules/quizzes/quiz.module';
 import { DiaryModule } from '~/modules/diary/diary.module';
+import { OlympiadModule } from '~/modules/olympiads/olympiad.module';
 import { ReportsModule } from '~/modules/reports/reports.module';
 import { DataExportModule } from '~/modules/data-export/data-export.module';
 import { CacheModule } from '~/shared/cache';
@@ -182,6 +183,7 @@ import { HostsModule } from '~/shared/hosts/app-hosts';
     CanteenModule,
     QuizModule,
     DiaryModule,
+    OlympiadModule,
     ReportsModule,
     DataExportModule,
     FileModule,

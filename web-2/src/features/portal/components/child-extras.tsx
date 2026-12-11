@@ -42,6 +42,7 @@ import {
 } from "../api"
 import { withChild } from "../portal-nav"
 import { ChildGate, PageFailed } from "./child-gate"
+import { OlympiadsTeaser } from "./child-olympiads"
 import { ChildQuizzes } from "./child-quizzes"
 import { ChildStudyMaterials, HandIn } from "./homework-hand-in"
 
@@ -71,6 +72,7 @@ function HomeworkBody({ child }: { child: PortalChild }) {
     return (
       <div className="flex flex-col gap-6">
         <ChildQuizzes studentId={child.studentId} />
+        <OlympiadsTeaser studentId={child.studentId} />
         <p className="text-sm text-muted-foreground">{t("none")}</p>
         <ChildStudyMaterials studentId={child.studentId} />
       </div>
@@ -146,6 +148,7 @@ function HomeworkBody({ child }: { child: PortalChild }) {
   return (
     <div className="flex flex-col gap-6">
       <ChildQuizzes studentId={child.studentId} />
+      <OlympiadsTeaser studentId={child.studentId} />
       {section(t("dueTitle"), due)}
       {section(t("pastTitle"), past)}
       <ChildStudyMaterials studentId={child.studentId} />

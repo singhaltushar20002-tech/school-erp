@@ -104,6 +104,8 @@ const EVENTS = [
   "quizResult",
   "diaryPosted",
   "diaryReply",
+  "olympiadPublished",
+  "olympiadCancelled",
   "resultPublished",
   "noticePublished",
 ] as const
