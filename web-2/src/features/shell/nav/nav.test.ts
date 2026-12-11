@@ -120,7 +120,7 @@ describe("visibleNav", () => {
           "holidays",
         ],
         calendar: [],
-        learning: ["homework", "studyMaterials"],
+        learning: ["homework", "studyMaterials", "quizzes"],
         exams: ["examList", "markEntry", "results", "grading"],
       },
       people: { students: ["studentDirectory"], guardians: [] },

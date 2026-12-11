@@ -21,6 +21,8 @@ export const DISPATCHED_EVENTS = [
   DOMAIN_EVENTS.HOMEWORK_SET,
   DOMAIN_EVENTS.MATERIAL_POSTED,
   DOMAIN_EVENTS.HOMEWORK_CHECKED,
+  DOMAIN_EVENTS.QUIZ_PUBLISHED,
+  DOMAIN_EVENTS.QUIZ_RESULT,
 ] as const;
 
 /**
@@ -170,6 +172,53 @@ export class EventDispatcherService {
         );
         return;
       }
+      case DOMAIN_EVENTS.QUIZ_PUBLISHED: {
+        const { timeZone, language } = await this.settings.getSection('locale');
+        const when = (iso: string) =>
+          new Intl.DateTimeFormat(language === 'hi' ? 'hi-IN' : 'en-IN', {
+            timeZone,
+            day: 'numeric',
+            month: 'short',
+            hour: 'numeric',
+            minute: '2-digit',
+          }).format(new Date(iso));
+        const kind =
+          text('kind') === 'test'
+            ? language === 'hi'
+              ? 'परीक्षा'
+              : 'test'
+            : language === 'hi'
+              ? 'क्विज़'
+              : 'quiz';
+        await this.perStudent(
+          p.studentIds as string[],
+          'quizPublished',
+          (s) => ({
+            student_name: s.fullName,
+            subject: text('subject'),
+            kind,
+            title: text('title'),
+            opens: when(text('opensAt')),
+            closes: when(text('closesAt')),
+          }),
+          (studentId) => `/student/homework?child=${studentId}`,
+        );
+        return;
+      }
+      case DOMAIN_EVENTS.QUIZ_RESULT: {
+        await this.perStudent(
+          [p.studentId as string],
+          'quizResult',
+          (s) => ({
+            student_name: s.fullName,
+            title: text('title'),
+            score: String(Number(p.score ?? 0)),
+            total: String(Number(p.total ?? 0)),
+          }),
+          (studentId) => `/student/homework?child=${studentId}`,
+        );
+        return;
+      }
       case DOMAIN_EVENTS.FEES_DUE_REMINDER: {
         const { currency, numerals } = await this.settings.getSection('locale');
         await this.perStudent(
@@ -200,7 +249,9 @@ export class EventDispatcherService {
       | 'walletLow'
       | 'homeworkSet'
       | 'materialPosted'
-      | 'homeworkChecked',
+      | 'homeworkChecked'
+      | 'quizPublished'
+      | 'quizResult',
     vars: (s: { fullName: string }) => Record<string, string>,
     link: (studentId: string) => string,
   ): Promise<void> {

@@ -546,3 +546,118 @@ export const childLibraryQuery = (id: string) =>
     queryFn: ({ signal }) =>
       apiFetch<Loan[]>(`${child(id)}/library`, { signal }),
   })
+
+// --- Quizzes and tests ----------------------------------------------------
+
+export type PortalQuizState =
+  "upcoming" | "open" | "in_progress" | "missed" | "submitted" | "graded"
+
+export interface PortalQuiz {
+  id: string
+  kind: "quiz" | "test"
+  title: string
+  subjectName: string
+  opensAt: string
+  closesAt: string
+  timeLimitMinutes: number | null
+  totalMarks: number
+  state: PortalQuizState
+  attemptId: string | null
+  score: number | null
+}
+
+export interface PortalQuizQuestion {
+  id: string
+  type: "single" | "multiple" | "true_false" | "number" | "short"
+  text: string
+  options: { id: string; text: string }[]
+  marks: number
+}
+
+export type PortalAnswer = string[] | boolean | number | string
+
+export interface PortalQuizPaper {
+  attemptId: string
+  quizId: string
+  title: string
+  instructions: string | null
+  totalMarks: number
+  deadlineAt: string
+  serverNow: string
+  answers: Record<string, PortalAnswer>
+  questions: PortalQuizQuestion[]
+}
+
+export interface PortalQuizResult {
+  quizId: string
+  title: string
+  status: "submitted" | "graded"
+  score: number | null
+  totalMarks: number
+  submittedAt: string | null
+  answersShown: boolean
+  questions: (PortalQuizQuestion & {
+    given: PortalAnswer | null
+    awarded: number | null
+    answerKey: {
+      optionIds?: string[]
+      truth?: boolean
+      value?: number
+      tolerance?: number
+      accepted?: string[]
+    } | null
+    explanation: string | null
+  })[]
+}
+
+export const childQuizzesQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["portal", "children", id, "quizzes"] as const,
+    queryFn: ({ signal }) =>
+      apiFetch<PortalQuiz[]>(`${child(id)}/quizzes`, { signal }),
+  })
+
+export const childQuizPaperQuery = (id: string, quizId: string) =>
+  queryOptions({
+    queryKey: ["portal", "children", id, "quizzes", quizId, "paper"] as const,
+    queryFn: ({ signal }) =>
+      apiFetch<PortalQuizPaper>(`${child(id)}/quizzes/${quizId}/paper`, {
+        signal,
+      }),
+    retry: false,
+    staleTime: Infinity,
+  })
+
+export const childQuizResultQuery = (id: string, quizId: string) =>
+  queryOptions({
+    queryKey: ["portal", "children", id, "quizzes", quizId, "result"] as const,
+    queryFn: ({ signal }) =>
+      apiFetch<PortalQuizResult>(`${child(id)}/quizzes/${quizId}/result`, {
+        signal,
+      }),
+  })
+
+export const startQuiz = (id: string, quizId: string) =>
+  apiFetch<PortalQuizPaper>(`${child(id)}/quizzes/${quizId}/start`, {
+    method: "POST",
+  })
+
+export const saveQuizAnswers = (
+  id: string,
+  attemptId: string,
+  answers: Record<string, PortalAnswer>
+) =>
+  apiFetch<{ saved: number }>(
+    `${child(id)}/quizzes/attempts/${attemptId}/answers`,
+    { method: "PUT", body: { answers } }
+  )
+
+export const submitQuiz = (
+  id: string,
+  attemptId: string,
+  answers: Record<string, PortalAnswer>
+) =>
+  apiFetch<PortalQuizResult>(
+    `${child(id)}/quizzes/attempts/${attemptId}/submit`,
+    { method: "POST", body: { answers } }
+  )

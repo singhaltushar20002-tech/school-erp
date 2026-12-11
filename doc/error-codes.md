@@ -374,6 +374,26 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | `ROLL_REPEATED` | — |
 | `ROLLBACK_WINDOW_PASSED` | A promotion can only be rolled back within 24 hours |
 
+## quizzes
+
+| Code | Message (English) |
+| ---- | ----------------- |
+| `INVALID_QUESTION` | — |
+| `QUIZ_ALREADY_TAKEN` | Already taken |
+| `QUIZ_ATTEMPT_OPEN` | Still being taken |
+| `QUIZ_CLOSED` | It has closed |
+| `QUIZ_CLOSES_PAST` | The closing time has already passed |
+| `QUIZ_HAS_ATTEMPTS` | Students have already taken it |
+| `QUIZ_MARKS_OUT_OF_RANGE` | Marks must be between 0 and ${question.marks} |
+| `QUIZ_NO_QUESTIONS` | Add at least one question |
+| `QUIZ_NOT_OPEN` | It hasn't opened yet |
+| `QUIZ_PUBLISHED` | A published quiz can no longer be changed |
+| `QUIZ_QUESTION_INVALID` | Question ${i + 1}: ${message} |
+| `QUIZ_SUBJECT_MISMATCH` | That subject isn't taught in every chosen section |
+| `QUIZ_SUBMITTED` | Already submitted |
+| `QUIZ_TIME_UP` | Time's up: your answers were submitted |
+| `QUIZ_WINDOW_INVALID` | It must close after it opens |
+
 ## rbac
 
 | Code | Message (English) |

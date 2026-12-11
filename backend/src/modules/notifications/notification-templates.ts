@@ -118,6 +118,26 @@ export const DEFAULT_TEMPLATES: Record<
       body: '{title}{grade}: शिक्षक ने जाँच लिया है। टिप्पणियाँ अभिभावक पोर्टल में देखें।',
     },
   },
+  quizPublished: {
+    en: {
+      subject: 'New {subject} {kind} for {student_name}',
+      body: '{title}: open from {opens} to {closes}. Take it in the parent portal.',
+    },
+    hi: {
+      subject: '{student_name} के लिए {subject} की नई {kind}',
+      body: '{title}: {opens} से {closes} तक खुली है। अभिभावक पोर्टल में दें।',
+    },
+  },
+  quizResult: {
+    en: {
+      subject: "{student_name}'s result: {title}",
+      body: '{student_name} scored {score} out of {total} in {title}.',
+    },
+    hi: {
+      subject: '{student_name} का परिणाम: {title}',
+      body: '{student_name} ने {title} में {total} में से {score} अंक प्राप्त किए।',
+    },
+  },
   resultPublished: {
     en: {
       subject: '{result_name} results are out',
