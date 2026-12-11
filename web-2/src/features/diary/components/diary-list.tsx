@@ -274,7 +274,11 @@ function WriteDialog({
             </div>
           </div>
           <label className="flex items-center gap-2 text-sm">
-            <Switch checked={everyone} onCheckedChange={setEveryone} />
+            <Switch
+              aria-label={t("wholeSection")}
+              checked={everyone}
+              onCheckedChange={setEveryone}
+            />
             {t("wholeSection")}
           </label>
           {!everyone && sectionId && (
@@ -338,13 +342,18 @@ function WriteDialog({
           </div>
           <label className="flex items-center gap-2 text-sm">
             <Switch
+              aria-label={t("askSignature")}
               checked={needsSignature}
               onCheckedChange={setNeedsSignature}
             />
             {t("askSignature")}
           </label>
           <label className="flex items-center gap-2 text-sm">
-            <Switch checked={allowReply} onCheckedChange={setAllowReply} />
+            <Switch
+              aria-label={t("allowReply")}
+              checked={allowReply}
+              onCheckedChange={setAllowReply}
+            />
             {t("allowReply")}
           </label>
           <div className="flex flex-col gap-1.5">
