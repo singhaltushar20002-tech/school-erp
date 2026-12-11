@@ -15,6 +15,7 @@ import {
   OlympiadRegistrationRepository,
   OlympiadRepository,
 } from './repositories/olympiad.repositories';
+import { OlympiadPaymentListener } from './services/olympiad-payment.listener';
 import { OlympiadService } from './services/olympiad.service';
 
 /** Olympiads and competitive exams, with registration and fees (Phase D). */
@@ -36,6 +37,7 @@ import { OlympiadService } from './services/olympiad.service';
     OlympiadRepository,
     OlympiadRegistrationRepository,
     OlympiadService,
+    OlympiadPaymentListener,
   ],
 })
 export class OlympiadModule {}

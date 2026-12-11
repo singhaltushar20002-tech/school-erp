@@ -151,6 +151,8 @@ export class OlympiadService {
           billed: bill.billed,
           outstanding: bill.outstanding,
           paid: bill.paid,
+          paidAt: r.paidAt,
+          receiptNumber: r.receiptNumber,
         };
       })
       .sort(
@@ -350,6 +352,7 @@ export class OlympiadService {
       registeredOn: string;
       fee: number;
       paid: string;
+      receipt: string;
     };
     return writeSheet<Row>(
       [
@@ -360,6 +363,7 @@ export class OlympiadService {
         { key: 'registeredOn', header: 'Registered on' },
         { key: 'fee', header: 'Fee' },
         { key: 'paid', header: 'Paid' },
+        { key: 'receipt', header: 'Receipt' },
       ],
       d.roster
         .filter((r) => r.status === OlympiadRegistrationStatus.REGISTERED)
@@ -371,6 +375,7 @@ export class OlympiadService {
           registeredOn: r.registeredAt.toISOString().slice(0, 10),
           fee: r.billed / 100,
           paid: r.paid ? 'Yes' : 'No',
+          receipt: r.receiptNumber ?? '',
         })),
       'Registrations',
     );
@@ -424,6 +429,9 @@ export class OlympiadService {
                       : null,
                   outstanding: bill.outstanding,
                   paid: bill.paid,
+                  paidAt: r.paidAt,
+                  receiptId: r.receiptId,
+                  receiptNumber: r.receiptNumber,
                   canWithdraw:
                     r.status === OlympiadRegistrationStatus.REGISTERED &&
                     o.status === OlympiadStatus.OPEN &&
@@ -462,6 +470,9 @@ export class OlympiadService {
           registeredBy: this.context.current().userId ?? null,
           registeredAt: new Date(),
           withdrawnAt: null,
+          paidAt: null,
+          receiptId: null,
+          receiptNumber: null,
         };
         if (existing) await this.registrations.patch(existing.id, data);
         else
@@ -499,6 +510,9 @@ export class OlympiadService {
         status: OlympiadRegistrationStatus.WITHDRAWN,
         invoiceId: null,
         withdrawnAt: new Date(),
+        paidAt: null,
+        receiptId: null,
+        receiptNumber: null,
       });
       return (await this.forStudent(studentId, sectionId)).find(
         (x) => x.id === olympiadId,

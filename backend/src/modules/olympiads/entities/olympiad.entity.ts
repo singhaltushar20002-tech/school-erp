@@ -143,6 +143,25 @@ export class OlympiadRegistration extends OrgScopedEntity {
   @Column({ name: 'withdrawn_at', type: 'timestamptz', nullable: true })
   withdrawnAt: Date | null;
 
+  /**
+   * When the fee was fully paid, and the receipt that settled it: set in
+   * the payment's own transaction (online or at the counter), cleared if
+   * that money is reversed. Free registrations stay null.
+   */
+  @Column({ name: 'paid_at', type: 'timestamptz', nullable: true })
+  paidAt: Date | null;
+
+  @Column({ name: 'receipt_id', type: 'uuid', nullable: true })
+  receiptId: string | null;
+
+  @Column({
+    name: 'receipt_number',
+    type: 'varchar',
+    length: 64,
+    nullable: true,
+  })
+  receiptNumber: string | null;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 

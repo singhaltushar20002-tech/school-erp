@@ -722,6 +722,10 @@ export interface PortalOlympiad {
     invoiceId: string | null
     outstanding: number
     paid: boolean
+    /** When the fee was settled, and the receipt that settled it. */
+    paidAt: string | null
+    receiptId: string | null
+    receiptNumber: string | null
     canWithdraw: boolean
   } | null
 }

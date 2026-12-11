@@ -46,6 +46,7 @@ import { InvoiceTotalsService } from './services/invoice-totals.service';
 import { InvoiceService } from './services/invoice.service';
 import { LateFineService } from './services/late-fine.service';
 import { LedgerService } from './services/ledger.service';
+import { PaymentListeners } from './services/payment-listeners';
 import { PaymentService } from './services/payment.service';
 import { StudentDiscountService } from './services/student-discount.service';
 
@@ -98,6 +99,7 @@ import { StudentDiscountService } from './services/student-discount.service';
     InvoiceService,
     LateFineService,
     PaymentService,
+    PaymentListeners,
     AdjustmentService,
     FeeReportService,
     ExpenseService,
@@ -110,6 +112,7 @@ import { StudentDiscountService } from './services/student-discount.service';
     FeeReportService,
     InvoiceService,
     PaymentService,
+    PaymentListeners,
     LedgerService,
   ],
 })

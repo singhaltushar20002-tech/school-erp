@@ -28,6 +28,7 @@ import {
   createPaymentOrder,
   olympiadRegistration,
   paymentOptionsQuery,
+  portalReceiptUrl,
   type PortalChild,
   type PortalOlympiad,
 } from "../api"
@@ -195,6 +196,13 @@ function OlympiadCard({
             )}
           </div>
         )}
+        {registered && r.receiptId && r.receiptNumber && r.paidAt && (
+          <ReceiptLine
+            receiptId={r.receiptId}
+            number={r.receiptNumber}
+            paidAt={r.paidAt}
+          />
+        )}
         <div className="flex flex-wrap items-center gap-2">
           {o.canRegister && !registered && (
             <Button
@@ -231,6 +239,44 @@ function OlympiadCard({
         </div>
       </CardContent>
     </Card>
+  )
+}
+
+/** "Paid on … · Receipt RCP-…" with the receipt PDF. */
+function ReceiptLine({
+  receiptId,
+  number,
+  paidAt,
+}: {
+  receiptId: string
+  number: string
+  paidAt: string
+}) {
+  const t = useTranslations("portal.olympiads")
+  const f = useSchoolFormat()
+  const download = useMutation({
+    mutationFn: () => portalReceiptUrl(receiptId),
+    onSuccess: (url) => window.open(url, "_blank", "noopener"),
+    onError: () => toast.add({ title: t("receiptFailed"), type: "error" }),
+  })
+  return (
+    <div className="flex flex-wrap items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm">
+      <CheckCircle2Icon className="size-4 text-primary" />
+      <span className="flex-1">
+        {t("paidOn", { date: f.date(paidAt) })}
+        {" · "}
+        <span className="font-mono text-xs">{number}</span>
+      </span>
+      <Button
+        size="sm"
+        variant="outline"
+        disabled={download.isPending}
+        onClick={() => download.mutate()}
+      >
+        <DownloadIcon data-icon="inline-start" />
+        {download.isPending ? t("preparing") : t("receipt")}
+      </Button>
+    </div>
   )
 }
 

@@ -276,7 +276,17 @@ export function OlympiadDetailPage({ id }: { id: string }) {
                           {r.status === "withdrawn" ? (
                             "—"
                           ) : r.paid ? (
-                            <Badge variant="secondary">{t("paid")}</Badge>
+                            <span className="flex flex-wrap items-center gap-2">
+                              <Badge variant="secondary">{t("paid")}</Badge>
+                              {r.receiptNumber && (
+                                <span className="text-xs text-muted-foreground">
+                                  <span className="font-mono">
+                                    {r.receiptNumber}
+                                  </span>
+                                  {r.paidAt && ` · ${f.date(r.paidAt)}`}
+                                </span>
+                              )}
+                            </span>
                           ) : (
                             <Badge variant="destructive">
                               {t("due", { amount: f.money(r.outstanding) })}

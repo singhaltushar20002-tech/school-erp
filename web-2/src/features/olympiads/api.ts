@@ -56,6 +56,8 @@ export interface OlympiadDetail extends Olympiad {
     billed: number
     outstanding: number
     paid: boolean
+    paidAt: string | null
+    receiptNumber: string | null
   }[]
 }
 

@@ -1394,7 +1394,11 @@
         "feeDue": "Fee due",
         "closed": "Registration closed",
         "cancelled": "Cancelled"
-      }
+      },
+      "paidOn": "Paid on {date}",
+      "receipt": "Receipt",
+      "preparing": "Preparing…",
+      "receiptFailed": "Couldn't make the receipt. Try again."
     }
   },
   "ui": {
