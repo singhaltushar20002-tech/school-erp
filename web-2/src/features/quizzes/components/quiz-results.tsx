@@ -96,9 +96,13 @@ function QuizResults({ id }: { id: string }) {
   if (results.isPending) return <Skeleton className="h-96 rounded-xl" />
   if (results.isError) return null
   const { quiz, roster } = results.data
-  const done = roster.filter((r) => r.score !== null)
-  const average = done.length
-    ? done.reduce((n, r) => n + (r.score ?? 0), 0) / done.length
+  const done = roster.filter(
+    (r) => r.status !== null && r.status !== "in_progress"
+  )
+  // Only fully marked attempts count towards the average.
+  const marked = roster.filter((r) => r.status === "graded")
+  const average = marked.length
+    ? marked.reduce((n, r) => n + (r.score ?? 0), 0) / marked.length
     : null
   const phase = quizPhase(quiz)
 

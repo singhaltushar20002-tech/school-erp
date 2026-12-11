@@ -645,7 +645,7 @@ export const startQuiz = (id: string, quizId: string) =>
 export const saveQuizAnswers = (
   id: string,
   attemptId: string,
-  answers: Record<string, PortalAnswer>
+  answers: Record<string, PortalAnswer | null>
 ) =>
   apiFetch<{ saved: number }>(
     `${child(id)}/quizzes/attempts/${attemptId}/answers`,
@@ -655,7 +655,7 @@ export const saveQuizAnswers = (
 export const submitQuiz = (
   id: string,
   attemptId: string,
-  answers: Record<string, PortalAnswer>
+  answers: Record<string, PortalAnswer | null>
 ) =>
   apiFetch<PortalQuizResult>(
     `${child(id)}/quizzes/attempts/${attemptId}/submit`,

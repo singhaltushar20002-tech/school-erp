@@ -249,7 +249,9 @@ function PaperForm({
 }) {
   const t = useTranslations("portal.quizzes")
   const queryClient = useQueryClient()
-  const [answers, setAnswers] = useState(paper.answers)
+  const [answers, setAnswers] = useState<Record<string, PortalAnswer | null>>(
+    paper.answers
+  )
   const [dirty, setDirty] = useState(false)
   const [skew] = useState(
     () => new Date(paper.serverNow).getTime() - Date.now()
@@ -265,7 +267,7 @@ function PaperForm({
     })
 
   const save = useMutation({
-    mutationFn: (a: Record<string, PortalAnswer>) =>
+    mutationFn: (a: Record<string, PortalAnswer | null>) =>
       saveQuizAnswers(studentId, paper.attemptId, a),
     onSuccess: () => setDirty(false),
     onError: async (error) => {
@@ -311,13 +313,19 @@ function PaperForm({
     }
   }, [left]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const set = (id: string, value: PortalAnswer) => {
+  // null clears an answer (the server drops it too).
+  const set = (id: string, value: PortalAnswer | null) => {
     setAnswers((a) => ({ ...a, [id]: value }))
     setDirty(true)
   }
   const answered = paper.questions.filter((q) => {
     const v = answers[q.id]
-    return v !== undefined && v !== "" && !(Array.isArray(v) && !v.length)
+    return (
+      v !== undefined &&
+      v !== null &&
+      v !== "" &&
+      !(Array.isArray(v) && !v.length)
+    )
   }).length
   const mins = Math.floor(left / 60_000)
   const secs = Math.floor((left % 60_000) / 1000)
@@ -398,8 +406,8 @@ function AnswerInput({
   onChange,
 }: {
   question: PortalQuizQuestion
-  value: PortalAnswer | undefined
-  onChange: (v: PortalAnswer) => void
+  value: PortalAnswer | null | undefined
+  onChange: (v: PortalAnswer | null) => void
 }) {
   const t = useTranslations("portal.quizzes")
   const picked = new Set(Array.isArray(value) ? value : [])
@@ -493,7 +501,8 @@ function AnswerInput({
           value={typeof value === "number" ? value : ""}
           onChange={(e) => {
             const n = e.target.valueAsNumber
-            if (Number.isFinite(n)) onChange(n)
+            if (e.target.value === "") onChange(null)
+            else if (Number.isFinite(n)) onChange(n)
           }}
         />
       )

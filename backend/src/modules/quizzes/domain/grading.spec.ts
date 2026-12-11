@@ -30,7 +30,7 @@ describe('markAnswer', () => {
     const num = q(QuestionType.NUMBER, { value: 0.75, tolerance: 0.01 });
     expect(markAnswer(num, 0.751)).toBe(2);
     expect(markAnswer(num, 0.8)).toBe(0);
-    expect(markAnswer(num, 'abc' as never)).toBe(0);
+    expect(markAnswer(num, 'abc')).toBe(0);
   });
 
   it('matches short answers loosely, or leaves them to the teacher', () => {

@@ -240,13 +240,26 @@ export class QuizTakingService {
         });
       }
       const quiz = (await this.quizzes.findFull(a.quizId))!;
-      const answers = { ...a.answers, ...this.clean(quiz, raw) };
+      const answers = this.merge(quiz, a.answers, raw);
       await this.attempts.patch(a.id, { answers });
       return { saved: Object.keys(answers).length };
     });
   }
 
   /** Keeps only answers of the right shape for their question. */
+  /** Saved answers updated with `raw`; null or "" clears an answer. */
+  private merge(
+    quiz: Quiz,
+    saved: Record<string, GivenAnswer>,
+    raw: Record<string, unknown>,
+  ) {
+    const out = { ...saved, ...this.clean(quiz, raw) };
+    for (const [id, v] of Object.entries(raw)) {
+      if (v === null || v === '') delete out[id];
+    }
+    return out;
+  }
+
   private clean(quiz: Quiz, raw: Record<string, unknown>) {
     const out: Record<string, GivenAnswer> = {};
     for (const q of quiz.questions ?? []) {
@@ -298,7 +311,7 @@ export class QuizTakingService {
       }
       const quiz = (await this.quizzes.findFull(a.quizId))!;
       if (raw && Date.now() <= a.deadlineAt.getTime() + GRACE_MS) {
-        a.answers = { ...a.answers, ...this.clean(quiz, raw) };
+        a.answers = this.merge(quiz, a.answers, raw);
       }
       await this.finish(a, a.quizId, quiz);
       return this.result(enrollmentId, a.quizId, quiz);

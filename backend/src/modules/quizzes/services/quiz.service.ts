@@ -333,6 +333,15 @@ export class QuizService {
         });
       }
     }
+    // By section, then roll number as a number (2 before 10).
+    const roll = (r: string | null) => Number.parseInt(r ?? '', 10);
+    roster.sort(
+      (a, b) =>
+        a.sectionName.localeCompare(b.sectionName) ||
+        (Number.isNaN(roll(a.rollNo)) ? Infinity : roll(a.rollNo)) -
+          (Number.isNaN(roll(b.rollNo)) ? Infinity : roll(b.rollNo)) ||
+        a.name.localeCompare(b.name),
+    );
     return { quiz: this.summary(quiz), roster };
   }
 
