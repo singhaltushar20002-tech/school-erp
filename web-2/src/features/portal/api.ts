@@ -446,8 +446,59 @@ export interface PortalHomework {
   assignedOn: string
   dueDate: string
   handedIn: boolean
+  submission: {
+    source: "teacher" | "online"
+    handedInAt: string
+    late: boolean
+    note: string | null
+    files: { fileId: string; name: string; url: string | null }[]
+    feedback: string | null
+    grade: string | null
+    checkedAt: string | null
+  } | null
   attachmentLinks: { fileId: string; name: string; url: string }[]
 }
+
+/** A file of the child's work, to hand in. */
+export const uploadHomeworkWork = async (id: string, file: File) => {
+  const form = new FormData()
+  form.append("file", file)
+  return apiFetch<{ fileId: string }>(`${child(id)}/homework/files`, {
+    method: "POST",
+    body: form,
+  })
+}
+
+/** Hands the homework in online (again, until the teacher has checked it). */
+export const handInHomework = (
+  id: string,
+  homeworkId: string,
+  body: { fileIds?: string[]; note?: string }
+) =>
+  apiFetch<PortalHomework>(`${child(id)}/homework/${homeworkId}/hand-in`, {
+    method: "POST",
+    body,
+  })
+
+export interface PortalStudyMaterial {
+  id: string
+  subjectName: string
+  kind:
+    "worksheet" | "assignment" | "test_paper" | "notes" | "syllabus" | "other"
+  title: string
+  description: string | null
+  files: { fileId: string; name: string; url: string | null }[]
+  createdAt: string
+}
+
+export const childStudyMaterialsQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["portal", "children", id, "study-materials"] as const,
+    queryFn: ({ signal }) =>
+      apiFetch<PortalStudyMaterial[]>(`${child(id)}/study-materials`, {
+        signal,
+      }),
+  })
 
 export const childHomeworkQuery = (id: string) =>
   queryOptions({

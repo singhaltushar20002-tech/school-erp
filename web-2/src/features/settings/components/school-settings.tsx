@@ -97,6 +97,9 @@ const EVENTS = [
   "walletTopup",
   "canteenPurchase",
   "walletLow",
+  "homeworkSet",
+  "materialPosted",
+  "homeworkChecked",
   "resultPublished",
   "noticePublished",
 ] as const

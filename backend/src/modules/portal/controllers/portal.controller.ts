@@ -8,9 +8,16 @@ import {
   ParseUUIDPipe,
   Post,
   Query,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiHeader, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiConsumes,
+  ApiHeader,
+  ApiTags,
+} from '@nestjs/swagger';
 import type { AuthUser } from '~/common/auth/auth-user';
 import { CurrentUser } from '~/common/decorators/current-user.decorator';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
@@ -28,7 +35,15 @@ import {
   PortalReceiptPdfDto,
 } from '../dto/portal.dto';
 import { TimetableGridService } from '~/modules/timetable/services/timetable-grid.service';
-import { HomeworkService } from '~/modules/homework/homework.service';
+import { HandInDto } from '~/modules/homework/dto/homework.dto';
+import { HomeworkService } from '~/modules/homework/services/homework.service';
+import { StudyMaterialService } from '~/modules/homework/services/study-material.service';
+import { UPLOAD_THROTTLE } from '~/common/throttling/throttle.constants';
+import {
+  FileUpload,
+  requireFile,
+} from '~/modules/files/file-upload.interceptor';
+import { Throttle } from '@nestjs/throttler';
 import { CalendarService } from '~/modules/calendar/calendar.service';
 import { TransportService } from '~/modules/transport/transport.service';
 import { LibraryService } from '~/modules/library/library.service';
@@ -57,6 +72,7 @@ export class PortalController {
     private readonly notices: NoticeService,
     private readonly timetables: TimetableGridService,
     private readonly homeworkService: HomeworkService,
+    private readonly studyMaterialService: StudyMaterialService,
     private readonly calendarService: CalendarService,
     private readonly transportService: TransportService,
     private readonly libraryService: LibraryService,
@@ -151,6 +167,45 @@ export class PortalController {
     return this.homeworkService.forEnrollment(
       enrollment.id,
       enrollment.sectionId,
+    );
+  }
+
+  /** Study material shared with the child's section (download links). */
+  @Get('children/:id/study-materials')
+  @ResponseMessage('Study material')
+  async studyMaterials(@Param('id', ParseUUIDPipe) id: string) {
+    const { enrollment } = await this.access.enrollmentOf(id);
+    return this.studyMaterialService.forSection(enrollment.sectionId);
+  }
+
+  /** A file of the child's work, to hand in (multipart `file`). */
+  @Post('children/:id/homework/files')
+  @Throttle(UPLOAD_THROTTLE)
+  @UseInterceptors(FileUpload('homework_work'))
+  @ApiConsumes('multipart/form-data')
+  @ResponseMessage('File uploaded')
+  async uploadWork(
+    @Param('id', ParseUUIDPipe) id: string,
+    @UploadedFile() file?: Express.Multer.File,
+  ) {
+    await this.access.enrollmentOf(id);
+    return this.homeworkService.uploadWork(requireFile(file));
+  }
+
+  /** Hands the homework in online (again, until the teacher has checked it). */
+  @Post('children/:id/homework/:homeworkId/hand-in')
+  @ResponseMessage('Handed in')
+  async handIn(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('homeworkId', ParseUUIDPipe) homeworkId: string,
+    @Body() dto: HandInDto,
+  ) {
+    const { enrollment } = await this.access.enrollmentOf(id);
+    return this.homeworkService.handIn(
+      enrollment.id,
+      enrollment.sectionId,
+      homeworkId,
+      dto,
     );
   }
 

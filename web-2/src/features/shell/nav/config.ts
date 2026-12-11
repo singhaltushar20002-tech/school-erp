@@ -147,10 +147,20 @@ export const NAV: NavCategory[] = [
         permission: "holidays:read",
       },
       {
-        id: "homework",
+        id: "learning",
         icon: BookOpenCheckIcon,
-        href: "/dashboard/homework",
-        permission: "homework:read",
+        items: [
+          {
+            id: "homework",
+            href: "/dashboard/homework",
+            permission: "homework:read",
+          },
+          {
+            id: "studyMaterials",
+            href: "/dashboard/study-materials",
+            permission: "homework:read",
+          },
+        ],
       },
       {
         id: "transport",

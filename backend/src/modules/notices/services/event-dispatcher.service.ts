@@ -18,6 +18,9 @@ export const DISPATCHED_EVENTS = [
   DOMAIN_EVENTS.WALLET_TOPUP,
   DOMAIN_EVENTS.WALLET_PURCHASE,
   DOMAIN_EVENTS.WALLET_LOW,
+  DOMAIN_EVENTS.HOMEWORK_SET,
+  DOMAIN_EVENTS.MATERIAL_POSTED,
+  DOMAIN_EVENTS.HOMEWORK_CHECKED,
 ] as const;
 
 /**
@@ -138,6 +141,35 @@ export class EventDispatcherService {
         );
         return;
       }
+      case DOMAIN_EVENTS.HOMEWORK_SET:
+      case DOMAIN_EVENTS.MATERIAL_POSTED: {
+        const homework = event.type === DOMAIN_EVENTS.HOMEWORK_SET;
+        await this.perStudent(
+          p.studentIds as string[],
+          homework ? 'homeworkSet' : 'materialPosted',
+          (s) => ({
+            student_name: s.fullName,
+            subject: text('subject'),
+            title: text('title'),
+            due_date: text('dueDate'),
+          }),
+          (studentId) => `/student/homework?child=${studentId}`,
+        );
+        return;
+      }
+      case DOMAIN_EVENTS.HOMEWORK_CHECKED: {
+        await this.perStudent(
+          [p.studentId as string],
+          'homeworkChecked',
+          (s) => ({
+            student_name: s.fullName,
+            title: text('title'),
+            grade: text('grade') ? ` (${text('grade')})` : '',
+          }),
+          (studentId) => `/student/homework?child=${studentId}`,
+        );
+        return;
+      }
       case DOMAIN_EVENTS.FEES_DUE_REMINDER: {
         const { currency, numerals } = await this.settings.getSection('locale');
         await this.perStudent(
@@ -165,7 +197,10 @@ export class EventDispatcherService {
       | 'collectionOpened'
       | 'walletTopup'
       | 'canteenPurchase'
-      | 'walletLow',
+      | 'walletLow'
+      | 'homeworkSet'
+      | 'materialPosted'
+      | 'homeworkChecked',
     vars: (s: { fullName: string }) => Record<string, string>,
     link: (studentId: string) => string,
   ): Promise<void> {

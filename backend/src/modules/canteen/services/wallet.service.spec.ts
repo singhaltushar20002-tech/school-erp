@@ -82,7 +82,9 @@ function setup(opts: { today?: string } = {}) {
     ),
   };
   const ledger = { record: jest.fn(() => Promise.resolve()) };
-  const events = { record: jest.fn(() => Promise.resolve()) };
+  const events = {
+    record: jest.fn<Promise<void>, [string, unknown]>(() => Promise.resolve()),
+  };
   const service = new WalletService(
     wallets as unknown as WalletRepository,
     transactions as unknown as WalletTransactionRepository,

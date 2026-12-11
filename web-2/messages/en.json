@@ -430,7 +430,9 @@
       "canteen": "Canteen",
       "canteenCounter": "Counter",
       "canteenWallets": "Wallets",
-      "canteenMenu": "Menu"
+      "canteenMenu": "Menu",
+      "learning": "Learning",
+      "studyMaterials": "Study material"
     }
   },
   "shell": {
@@ -1269,6 +1271,29 @@
         "reversal": "Undone",
         "refund": "Refunded"
       }
+    },
+    "handIn": {
+      "handIn": "Hand in online",
+      "again": "Hand in again",
+      "handedInOn": "Handed in {date}",
+      "markedInClass": "Marked as handed in by the teacher",
+      "late": "Late",
+      "checked": "Checked by the teacher",
+      "checkedGrade": "Checked · {grade}",
+      "note": "A note for the teacher (optional)",
+      "addFiles": "Add files",
+      "filesChosen": "{n, plural, one {# file} other {# files}}",
+      "send": "Hand in",
+      "sending": "Sending…",
+      "cancel": "Cancel",
+      "types": "Photos of the work, PDF, Word, Excel or PowerPoint. Up to 5 files.",
+      "done": "Handed in",
+      "failed": "It wasn't handed in"
+    },
+    "studyMaterials": {
+      "title": "Study material",
+      "hint": "Worksheets, notes and test papers from the teachers.",
+      "none": "Nothing shared yet."
     }
   },
   "ui": {
@@ -2408,7 +2433,21 @@
     "unsaved": "Unsaved changes",
     "allSaved": "Everything is saved.",
     "save": "Save",
-    "saved": "Submissions saved"
+    "saved": "Submissions saved",
+    "online": "Online",
+    "late": "Late",
+    "checked": "Checked",
+    "checkedGrade": "Checked · {grade}",
+    "giveFeedback": "Feedback",
+    "editFeedback": "Edit feedback",
+    "feedbackLabel": "Feedback:",
+    "feedbackTitle": "Feedback for {name}",
+    "feedbackHint": "The student and parents see this, and get a notification.",
+    "gradeLabel": "Grade or marks (optional)",
+    "gradePlaceholder": "A, 8/10, Excellent",
+    "saveFeedback": "Save feedback",
+    "feedbackSaved": "Feedback saved",
+    "filesChosen": "{n} files"
   },
   "enquiries": {
     "title": "Admission enquiries",
@@ -3324,7 +3363,10 @@
       "collectionOpened": "Event or trip to pay for",
       "walletTopup": "Canteen top-up",
       "canteenPurchase": "Canteen purchase",
-      "walletLow": "Canteen balance low"
+      "walletLow": "Canteen balance low",
+      "homeworkSet": "New homework",
+      "materialPosted": "New study material",
+      "homeworkChecked": "Homework checked"
     },
     "log": {
       "pageTitle": "Communication log",
@@ -3911,5 +3953,41 @@
       "remove": "Remove {name}",
       "failed": "That didn't work"
     }
+  },
+  "studyMaterials": {
+    "title": "Study material",
+    "description": "Details (optional)",
+    "kind": "Type",
+    "allKinds": "All types",
+    "kinds": {
+      "worksheet": "Worksheet",
+      "assignment": "Assignment",
+      "test_paper": "Test paper",
+      "notes": "Notes",
+      "syllabus": "Syllabus",
+      "other": "Other"
+    },
+    "share": "Share material",
+    "empty": "Nothing shared yet",
+    "emptyBody": "Share a worksheet, test paper or notes as PDF, Word, Excel, PowerPoint or a picture.",
+    "hide": "Hide",
+    "files": "{n, plural, one {# file} other {# files}}",
+    "remove": "Remove {title}",
+    "removed": "Removed",
+    "failed": "That didn't work",
+    "shareTitle": "Share study material",
+    "shareHint": "Families of the chosen sections are notified and can download it in the portal.",
+    "subject": "Class and subject",
+    "pick": "Choose…",
+    "sections": "Sections",
+    "titleLabel": "Title",
+    "titlePlaceholder": "Fractions practice worksheet",
+    "attach": "Choose files",
+    "filesChosen": "{n, plural, one {# file chosen} other {# files chosen}}",
+    "fileTypes": "PDF, Word, Excel, PowerPoint or pictures. Up to 10 files.",
+    "cancel": "Cancel",
+    "sharing": "Sharing…",
+    "shareButton": "Share",
+    "shared": "Shared with families"
   }
 }

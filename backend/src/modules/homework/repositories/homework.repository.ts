@@ -3,8 +3,12 @@ import { In, MoreThanOrEqual } from 'typeorm';
 import { TENANT_DATASOURCE } from '~/tenancy/tenancy.constants';
 import { TenantDataSourceProxy } from '~/tenancy/tenant-datasource.proxy';
 import { BaseTenantRepository } from '~/tenancy/base-tenant.repository';
-import { Homework } from './entities/homework.entity';
-import { HomeworkSubmission } from './entities/homework-submission.entity';
+import { Homework } from '../entities/homework.entity';
+import {
+  HomeworkSubmission,
+  SubmissionSource,
+} from '../entities/homework-submission.entity';
+import { MaterialKind, StudyMaterial } from '../entities/study-material.entity';
 
 @Injectable()
 export class HomeworkRepository extends BaseTenantRepository<Homework> {
@@ -97,7 +101,10 @@ export class HomeworkSubmissionRepository extends BaseTenantRepository<HomeworkS
   ): Promise<void> {
     const existing = await this.repo.find({ where: { homeworkId } });
     const keep = new Set(enrollmentIds);
-    const gone = existing.filter((s) => !keep.has(s.enrollmentId));
+    // A ticked list never removes work handed in online.
+    const gone = existing.filter(
+      (s) => !keep.has(s.enrollmentId) && s.source !== SubmissionSource.ONLINE,
+    );
     if (gone.length) await this.repo.delete({ id: In(gone.map((s) => s.id)) });
     const have = new Set(existing.map((s) => s.enrollmentId));
     const add = enrollmentIds.filter((id) => !have.has(id));
@@ -108,8 +115,57 @@ export class HomeworkSubmissionRepository extends BaseTenantRepository<HomeworkS
           enrollmentId,
           markedBy,
           markedAt: new Date(),
+          source: SubmissionSource.TEACHER,
         })),
       );
     }
+  }
+
+  forStudent(
+    homeworkId: string,
+    enrollmentId: string,
+  ): Promise<HomeworkSubmission | null> {
+    return this.repo.findOne({ where: { homeworkId, enrollmentId } });
+  }
+
+  async patch(id: string, patch: Partial<HomeworkSubmission>): Promise<void> {
+    await this.repo.update({ id }, patch);
+  }
+}
+
+@Injectable()
+export class StudyMaterialRepository extends BaseTenantRepository<StudyMaterial> {
+  constructor(@Inject(TENANT_DATASOURCE) ds: TenantDataSourceProxy) {
+    super(ds, StudyMaterial, 'StudyMaterial');
+  }
+
+  /** Newest first, in these sections (null = all), optionally one subject. */
+  findIn(
+    sectionIds: string[] | null,
+    filter: { classSubjectId?: string; kind?: MaterialKind },
+  ): Promise<StudyMaterial[]> {
+    return this.repo.find({
+      where: {
+        ...(sectionIds ? { sectionId: In(sectionIds) } : {}),
+        classSubjectId: filter.classSubjectId,
+        kind: filter.kind,
+      },
+      relations: {
+        section: { schoolClass: true },
+        classSubject: { subject: true },
+      },
+      order: { createdAt: 'DESC' },
+      take: 300,
+    });
+  }
+
+  findFull(id: string): Promise<StudyMaterial | null> {
+    return this.repo.findOne({
+      where: { id },
+      relations: {
+        section: { schoolClass: true },
+        classSubject: { subject: true },
+      },
+    });
   }
 }

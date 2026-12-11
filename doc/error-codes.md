@@ -257,8 +257,13 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 
 | Code | Message (English) |
 | ---- | ----------------- |
+| `HOMEWORK_ALREADY_CHECKED` | The teacher has already checked this |
 | `HOMEWORK_DUE_PAST` | The due date has already passed |
+| `HOMEWORK_EMPTY_HAND_IN` | Add a file or a note |
+| `HOMEWORK_FILE_NOT_YOURS` | Upload the file again |
+| `HOMEWORK_NOT_HANDED_IN` | This student has not handed it in |
 | `HOMEWORK_SUBJECT_MISMATCH` | That subject isn't taught in this section |
+| `MATERIAL_FILE_INVALID` | Upload the file again |
 
 ## idempotency
 

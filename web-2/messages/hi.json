@@ -430,7 +430,9 @@
       "canteen": "कैंटीन",
       "canteenCounter": "काउंटर",
       "canteenWallets": "वॉलेट",
-      "canteenMenu": "मेन्यू"
+      "canteenMenu": "मेन्यू",
+      "learning": "अध्ययन",
+      "studyMaterials": "अध्ययन सामग्री"
     }
   },
   "shell": {
@@ -1269,6 +1271,29 @@
         "reversal": "वापस लिया गया",
         "refund": "लौटाया गया"
       }
+    },
+    "handIn": {
+      "handIn": "ऑनलाइन जमा करें",
+      "again": "फिर से जमा करें",
+      "handedInOn": "{date} को जमा किया",
+      "markedInClass": "शिक्षक ने जमा के रूप में दर्ज किया",
+      "late": "देर से",
+      "checked": "शिक्षक ने जाँचा",
+      "checkedGrade": "जाँचा गया · {grade}",
+      "note": "शिक्षक के लिए संदेश (वैकल्पिक)",
+      "addFiles": "फ़ाइलें जोड़ें",
+      "filesChosen": "{n, plural, one {# फ़ाइल} other {# फ़ाइलें}}",
+      "send": "जमा करें",
+      "sending": "भेजा जा रहा है…",
+      "cancel": "रद्द करें",
+      "types": "कार्य की फ़ोटो, PDF, Word, Excel या PowerPoint। अधिकतम 5 फ़ाइलें।",
+      "done": "जमा हो गया",
+      "failed": "जमा नहीं हो सका"
+    },
+    "studyMaterials": {
+      "title": "अध्ययन सामग्री",
+      "hint": "शिक्षकों की वर्कशीट, नोट्स और टेस्ट पेपर।",
+      "none": "अभी कुछ साझा नहीं किया गया।"
     }
   },
   "ui": {
@@ -2408,7 +2433,21 @@
     "unsaved": "बदलाव सहेजे नहीं गए",
     "allSaved": "सब सहेजा हुआ है।",
     "save": "सहेजें",
-    "saved": "जमा की जानकारी सहेजी गई"
+    "saved": "जमा की जानकारी सहेजी गई",
+    "online": "ऑनलाइन",
+    "late": "देर से",
+    "checked": "जाँचा गया",
+    "checkedGrade": "जाँचा गया · {grade}",
+    "giveFeedback": "टिप्पणी",
+    "editFeedback": "टिप्पणी बदलें",
+    "feedbackLabel": "टिप्पणी:",
+    "feedbackTitle": "{name} के लिए टिप्पणी",
+    "feedbackHint": "विद्यार्थी और अभिभावक इसे देखते हैं और उन्हें सूचना मिलती है।",
+    "gradeLabel": "ग्रेड या अंक (वैकल्पिक)",
+    "gradePlaceholder": "A, 8/10, उत्कृष्ट",
+    "saveFeedback": "टिप्पणी सहेजें",
+    "feedbackSaved": "टिप्पणी सहेजी गई",
+    "filesChosen": "{n} फ़ाइलें"
   },
   "enquiries": {
     "title": "प्रवेश पूछताछ",
@@ -3324,7 +3363,10 @@
       "collectionOpened": "भुगतान के लिए कार्यक्रम या यात्रा",
       "walletTopup": "कैंटीन रिचार्ज",
       "canteenPurchase": "कैंटीन खरीदारी",
-      "walletLow": "कैंटीन बैलेंस कम"
+      "walletLow": "कैंटीन बैलेंस कम",
+      "homeworkSet": "नया गृहकार्य",
+      "materialPosted": "नई अध्ययन सामग्री",
+      "homeworkChecked": "गृहकार्य जाँचा गया"
     },
     "log": {
       "pageTitle": "संदेश लॉग",
@@ -3911,5 +3953,41 @@
       "remove": "{name} हटाएँ",
       "failed": "यह नहीं हो सका"
     }
+  },
+  "studyMaterials": {
+    "title": "अध्ययन सामग्री",
+    "description": "विवरण (वैकल्पिक)",
+    "kind": "प्रकार",
+    "allKinds": "सभी प्रकार",
+    "kinds": {
+      "worksheet": "वर्कशीट",
+      "assignment": "असाइनमेंट",
+      "test_paper": "टेस्ट पेपर",
+      "notes": "नोट्स",
+      "syllabus": "पाठ्यक्रम",
+      "other": "अन्य"
+    },
+    "share": "सामग्री साझा करें",
+    "empty": "अभी कुछ साझा नहीं किया गया",
+    "emptyBody": "वर्कशीट, टेस्ट पेपर या नोट्स PDF, Word, Excel, PowerPoint या चित्र के रूप में साझा करें।",
+    "hide": "छिपाएँ",
+    "files": "{n, plural, one {# फ़ाइल} other {# फ़ाइलें}}",
+    "remove": "{title} हटाएँ",
+    "removed": "हटाया गया",
+    "failed": "यह नहीं हो सका",
+    "shareTitle": "अध्ययन सामग्री साझा करें",
+    "shareHint": "चुने गए सेक्शनों के परिवारों को सूचना मिलती है और वे पोर्टल में डाउनलोड कर सकते हैं।",
+    "subject": "कक्षा और विषय",
+    "pick": "चुनें…",
+    "sections": "सेक्शन",
+    "titleLabel": "शीर्षक",
+    "titlePlaceholder": "भिन्न अभ्यास वर्कशीट",
+    "attach": "फ़ाइलें चुनें",
+    "filesChosen": "{n, plural, one {# फ़ाइल चुनी गई} other {# फ़ाइलें चुनी गईं}}",
+    "fileTypes": "PDF, Word, Excel, PowerPoint या चित्र। अधिकतम 10 फ़ाइलें।",
+    "cancel": "रद्द करें",
+    "sharing": "साझा हो रहा है…",
+    "shareButton": "साझा करें",
+    "shared": "परिवारों के साथ साझा किया गया"
   }
 }

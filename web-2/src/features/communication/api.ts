@@ -12,6 +12,9 @@ export const EVENTS = [
   "walletTopup",
   "canteenPurchase",
   "walletLow",
+  "homeworkSet",
+  "materialPosted",
+  "homeworkChecked",
   "resultPublished",
   "noticePublished",
 ] as const
@@ -105,6 +108,9 @@ export const PLACEHOLDERS: Record<NotificationEvent, string[]> = {
   walletTopup: ["student_name", "amount", "balance"],
   canteenPurchase: ["student_name", "amount", "items", "balance"],
   walletLow: ["student_name", "balance"],
+  homeworkSet: ["student_name", "subject", "title", "due_date"],
+  materialPosted: ["student_name", "subject", "title"],
+  homeworkChecked: ["student_name", "title", "grade"],
   resultPublished: ["student_name", "result_name"],
   noticePublished: ["title", "summary"],
 }

@@ -88,6 +88,36 @@ export const DEFAULT_TEMPLATES: Record<
       body: '{student_name} का कैंटीन बैलेंस {balance} है। अभिभावक पोर्टल या विद्यालय कार्यालय में रिचार्ज करें।',
     },
   },
+  homeworkSet: {
+    en: {
+      subject: 'New {subject} homework for {student_name}',
+      body: '{title}. Due {due_date}. See it in the parent portal.',
+    },
+    hi: {
+      subject: '{student_name} के लिए {subject} का नया गृहकार्य',
+      body: '{title}। जमा करने की तिथि {due_date}। अभिभावक पोर्टल में देखें।',
+    },
+  },
+  materialPosted: {
+    en: {
+      subject: 'New {subject} study material for {student_name}',
+      body: '{title}. Download it in the parent portal.',
+    },
+    hi: {
+      subject: '{student_name} के लिए {subject} की नई अध्ययन सामग्री',
+      body: '{title}। अभिभावक पोर्टल से डाउनलोड करें।',
+    },
+  },
+  homeworkChecked: {
+    en: {
+      subject: "{student_name}'s homework was checked",
+      body: '{title}{grade}: the teacher has checked it. See the comments in the parent portal.',
+    },
+    hi: {
+      subject: '{student_name} का गृहकार्य जाँचा गया',
+      body: '{title}{grade}: शिक्षक ने जाँच लिया है। टिप्पणियाँ अभिभावक पोर्टल में देखें।',
+    },
+  },
   resultPublished: {
     en: {
       subject: '{result_name} results are out',

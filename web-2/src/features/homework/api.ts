@@ -2,6 +2,28 @@ import { queryOptions } from "@tanstack/react-query"
 
 import { apiFetch } from "~/lib/api/client"
 
+/** File types teachers share and students hand in (the backend checks too). */
+export const LEARNING_ACCEPT =
+  ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.webp"
+
+export interface FileLink {
+  fileId: string
+  name: string
+  url: string | null
+}
+
+/** A student's hand-in: ticked by the teacher or handed in online. */
+export interface Submission {
+  source: "teacher" | "online"
+  handedInAt: string
+  late: boolean
+  note: string | null
+  files: FileLink[]
+  feedback: string | null
+  grade: string | null
+  checkedAt: string | null
+}
+
 export interface HomeworkItem {
   id: string
   sectionId: string
@@ -26,6 +48,7 @@ export interface HomeworkDetail extends HomeworkItem {
     rollNo: string | null
     name: string
     submitted: boolean
+    submission: Submission | null
   }[]
 }
 
@@ -90,3 +113,86 @@ export const saveSubmissions = (id: string, enrollmentIds: string[]) =>
 
 export const deleteHomework = (id: string) =>
   apiFetch<void>(`/homework/${id}`, { method: "DELETE" })
+
+/** Comments and a grade on one student's hand-in; the family is told. */
+export const reviewSubmission = (
+  id: string,
+  enrollmentId: string,
+  body: { feedback?: string; grade?: string }
+) =>
+  apiFetch<HomeworkDetail>(
+    `/homework/${id}/submissions/${enrollmentId}/review`,
+    { method: "PUT", body }
+  )
+
+// --- Study material ------------------------------------------------------
+
+export type MaterialKind =
+  "worksheet" | "assignment" | "test_paper" | "notes" | "syllabus" | "other"
+
+export const MATERIAL_KINDS: MaterialKind[] = [
+  "worksheet",
+  "assignment",
+  "test_paper",
+  "notes",
+  "syllabus",
+  "other",
+]
+
+export interface StudyMaterial {
+  id: string
+  sectionId: string
+  sectionName: string
+  className: string
+  classSubjectId: string
+  subjectName: string
+  kind: MaterialKind
+  title: string
+  description: string | null
+  files: FileLink[]
+  createdAt: string
+}
+
+export const materialKeys = {
+  all: ["study-materials"] as const,
+  list: (kind: string) => ["study-materials", "list", kind] as const,
+  one: (id: string) => ["study-materials", id] as const,
+}
+
+export const studyMaterialsQuery = (kind: string) =>
+  queryOptions({
+    queryKey: materialKeys.list(kind),
+    queryFn: ({ signal }) =>
+      apiFetch<StudyMaterial[]>("/study-materials", {
+        signal,
+        query: { kind: kind || undefined },
+      }),
+  })
+
+export const studyMaterialQuery = (id: string) =>
+  queryOptions({
+    queryKey: materialKeys.one(id),
+    queryFn: ({ signal }) =>
+      apiFetch<StudyMaterial>(`/study-materials/${id}`, { signal }),
+  })
+
+export const uploadMaterialFile = async (file: File) => {
+  const form = new FormData()
+  form.append("file", file)
+  return apiFetch<{ fileId: string }>("/study-materials/files", {
+    method: "POST",
+    body: form,
+  })
+}
+
+export const shareMaterial = (body: {
+  sectionIds: string[]
+  classSubjectId: string
+  kind: MaterialKind
+  title: string
+  description?: string
+  fileIds: string[]
+}) => apiFetch<StudyMaterial[]>("/study-materials", { method: "POST", body })
+
+export const deleteMaterial = (id: string) =>
+  apiFetch<void>(`/study-materials/${id}`, { method: "DELETE" })
