@@ -3956,7 +3956,7 @@
   },
   "studyMaterials": {
     "title": "Study material",
-    "description": "Details (optional)",
+    "description": "Worksheets, assignments, test papers and notes for your sections. Students and parents download them in the portal.",
     "kind": "Type",
     "allKinds": "All types",
     "kinds": {
@@ -3988,6 +3988,7 @@
     "cancel": "Cancel",
     "sharing": "Sharing…",
     "shareButton": "Share",
-    "shared": "Shared with families"
+    "shared": "Shared with families",
+    "details": "Details (optional)"
   }
 }

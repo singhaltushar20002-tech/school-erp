@@ -340,7 +340,7 @@ function ShareDialog({ onClose }: { onClose: () => void }) {
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="sm-desc">{t("description")}</Label>
+            <Label htmlFor="sm-desc">{t("details")}</Label>
             <Textarea
               id="sm-desc"
               rows={3}
