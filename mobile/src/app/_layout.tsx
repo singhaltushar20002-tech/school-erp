@@ -7,6 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { colors } from '@/constants/theme';
 import { ChildSelectionProvider } from '@/features/portal/child-context';
+import { PushSetup } from '@/features/push-setup';
 import { I18nProvider, useI18n } from '@/i18n';
 import { AuthProvider, useAuth } from '@/lib/auth';
 
@@ -25,6 +26,7 @@ export default function RootLayout() {
             <ChildSelectionProvider>
               <StatusBar style="dark" />
               <RootStack />
+              <PushSetup />
             </ChildSelectionProvider>
           </AuthProvider>
         </I18nProvider>

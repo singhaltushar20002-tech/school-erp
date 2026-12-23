@@ -44,4 +44,5 @@ export const KEYS = {
   school: 'erp.school',
   session: 'erp.session',
   locale: 'erp.locale',
+  push: 'erp.push',
 } as const;

@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { api, configureApi, type Tokens } from './api';
+import { forgetPhone } from './push';
 import { KEYS, readJson, writeJson } from './storage';
 
 export interface School {
@@ -137,6 +138,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
+    // Stop pushes to this phone while the session still works.
+    await forgetPhone();
     try {
       await api('/auth/logout', { method: 'POST' });
     } catch {

@@ -30,6 +30,11 @@ export function ChildSelectionProvider({ children }: { children: ReactNode }) {
   return <SelectionContext.Provider value={state}>{children}</SelectionContext.Provider>;
 }
 
+/** Choose the child on screen from outside the parent screens (a tapped notification). */
+export function useSelectChild(): (id: string | null) => void {
+  return useContext(SelectionContext)[1];
+}
+
 /** Loads the user's children and remembers which one is on screen. */
 export function ChildProvider({ children: content }: { children: ReactNode }) {
   const { t } = useI18n();

@@ -22,6 +22,8 @@ import { PERMISSIONS } from '~/modules/rbac/permissions.catalog';
 import {
   FilterDeliveryLogDto,
   FilterNotificationDto,
+  ForgetDeviceDto,
+  RegisterDeviceDto,
   SaveTemplateDto,
 } from '../dto/notification.dto';
 import { NotificationService } from '../services/notification.service';
@@ -59,6 +61,31 @@ export class NotificationController {
   @ResponseMessage('All read')
   readAll(@CurrentUser() user: AuthUser) {
     return this.notifications.markAllRead(user.userId);
+  }
+
+  /** The mobile app registers the phone it is signed in on, for push. */
+  @Put('devices')
+  @ResponseMessage('Phone registered')
+  async registerDevice(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: RegisterDeviceDto,
+  ) {
+    await this.notifications.registerDevice(
+      user.userId,
+      dto.token,
+      dto.platform,
+    );
+  }
+
+  /** Signing out of the app: no more pushes to that phone. */
+  @Post('devices/forget')
+  @HttpCode(200)
+  @ResponseMessage('Phone forgotten')
+  async forgetDevice(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: ForgetDeviceDto,
+  ) {
+    await this.notifications.forgetDevice(user.userId, dto.token);
   }
 
   @Post(':id/read')

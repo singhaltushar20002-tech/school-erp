@@ -6,6 +6,7 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  Matches,
   MaxLength,
 } from 'class-validator';
 import { IsDateOnly } from '~/common/decorators/is-date-only.decorator';
@@ -48,7 +49,7 @@ export class SaveTemplateDto {
 
 export class FilterDeliveryLogDto extends PaginationQueryDto {
   @IsOptional()
-  @IsIn(['in_app', 'email'])
+  @IsIn(['in_app', 'email', 'push'])
   channel?: string;
 
   @IsOptional()
@@ -66,4 +67,26 @@ export class FilterDeliveryLogDto extends PaginationQueryDto {
   @IsOptional()
   @IsDateOnly()
   to?: string;
+}
+
+/** A phone's Expo push token, from the mobile app. */
+export class RegisterDeviceDto {
+  @IsDefined()
+  @IsString()
+  @MaxLength(200)
+  @Matches(/^Expo(nent)?PushToken\[[^\]]+\]$/, {
+    message: 'token must be an Expo push token',
+  })
+  token: string;
+
+  @IsDefined()
+  @IsIn(['ios', 'android'])
+  platform: 'ios' | 'android';
+}
+
+export class ForgetDeviceDto {
+  @IsDefined()
+  @IsString()
+  @MaxLength(200)
+  token: string;
 }
