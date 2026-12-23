@@ -70,6 +70,18 @@ function RootStack() {
           name="attendance"
           options={{ headerShown: true, title: t.attendance.title, headerBackTitle: t.tabs.home }}
         />
+        <Stack.Screen name="quizzes" options={{ headerShown: true, title: t.quiz.title, headerBackTitle: t.tabs.home }} />
+        <Stack.Screen name="quiz/[id]" options={{ headerShown: true, title: t.quiz.title }} />
+        <Stack.Screen name="results" options={{ headerShown: true, title: t.results.title, headerBackTitle: t.tabs.home }} />
+        <Stack.Screen name="result/[id]" options={{ headerShown: true, title: t.results.title }} />
+        <Stack.Screen
+          name="timetable"
+          options={{ headerShown: true, title: t.timetable.title, headerBackTitle: t.tabs.home }}
+        />
+        <Stack.Screen
+          name="olympiads"
+          options={{ headerShown: true, title: t.olympiads.title, headerBackTitle: t.tabs.home }}
+        />
       </Stack.Protected>
       <Stack.Protected guard={open && kind === 'staff'}>
         <Stack.Screen name="staff" />

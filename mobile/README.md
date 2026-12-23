@@ -20,6 +20,17 @@ Press `i` for the iOS simulator or `a` for an Android emulator. For a phone on t
 EXPO_PUBLIC_API_URL=http://192.168.1.20:3900/api npx expo start
 ```
 
+### Testing on a phone
+
+Use Expo Go (App Store / Play Store), signed in to the same Expo account as `npx expo login`. Point the app at this computer's network address, and the backend's file store too, or receipts and attachments (signed MinIO links) won't open on the phone:
+
+```bash
+# backend/.env.local, then restart the backend
+S3_ENDPOINT=http://<this-mac-ip>:9000
+```
+
+Online payments open Razorpay's checkout inside the app (`react-native-webview`); UPI links go to the phone's UPI apps.
+
 ## Checks
 
 ```bash

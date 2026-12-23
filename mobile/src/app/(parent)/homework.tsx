@@ -5,6 +5,7 @@ import { Badge, Card, Empty, QueryView, Row, Screen, T } from '@/components/ui';
 import { colors } from '@/constants/theme';
 import { homeworkQuery, type PortalHomework } from '@/features/portal/api';
 import { ChildHeader, useChild } from '@/features/portal/child-context';
+import { HandIn } from '@/features/portal/hand-in';
 import { fmt, useI18n } from '@/i18n';
 
 function today() {
@@ -12,7 +13,7 @@ function today() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-function HomeworkCard({ hw }: { hw: PortalHomework }) {
+function HomeworkCard({ hw, studentId }: { hw: PortalHomework; studentId: string }) {
   const { t, date } = useI18n();
   const overdue = !hw.handedIn && hw.dueDate < today();
   const sub = hw.submission;
@@ -56,6 +57,8 @@ function HomeworkCard({ hw }: { hw: PortalHomework }) {
           {sub.feedback ? <T>{sub.feedback}</T> : null}
         </Card>
       ) : null}
+      {/* Online hand-in, again too, until the teacher has checked it. */}
+      {!sub?.checkedAt && sub?.source !== 'teacher' ? <HandIn studentId={studentId} homework={hw} /> : null}
     </Card>
   );
 }
@@ -74,7 +77,7 @@ export default function Homework() {
           ) : (
             [...list]
               .sort((a, b) => Number(a.handedIn) - Number(b.handedIn) || b.dueDate.localeCompare(a.dueDate))
-              .map((hw) => <HomeworkCard key={hw.id} hw={hw} />)
+              .map((hw) => <HomeworkCard key={hw.id} hw={hw} studentId={child.studentId} />)
           )
         }
       </QueryView>

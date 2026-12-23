@@ -37,7 +37,14 @@
         }
       ],
       "expo-secure-store",
-      "expo-localization"
+      "expo-localization",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow School ERP to pick photos of homework to hand in.",
+          "cameraPermission": "Allow School ERP to take photos of homework to hand in."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

@@ -54,6 +54,9 @@ export interface RequestOptions {
   auth?: boolean;
   /** Override the school slug (used before one is saved). */
   slug?: string;
+  headers?: Record<string, string>;
+  /** Multipart body (file uploads); sent instead of `body`. */
+  form?: FormData;
 }
 
 function url(path: string, query?: Query) {
@@ -72,11 +75,12 @@ async function send(path: string, opts: RequestOptions, accessToken?: string) {
   const slug = opts.slug ?? state.slug;
   if (slug) headers['x-tenant-id'] = slug;
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
-  if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
+  if (opts.body !== undefined && !opts.form) headers['Content-Type'] = 'application/json';
+  Object.assign(headers, opts.headers);
   return fetch(url(path, opts.query), {
     method: opts.method ?? 'GET',
     headers,
-    body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+    body: opts.form ?? (opts.body === undefined ? undefined : JSON.stringify(opts.body)),
     signal: opts.signal,
   });
 }
@@ -135,4 +139,25 @@ export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T
     res = await send(path, opts, tokens.accessToken);
   }
   return parse<T>(res);
+}
+
+/** A file on the phone (from the camera, photos or the files app). */
+export interface LocalFile {
+  uri: string;
+  name: string;
+  mimeType: string;
+}
+
+/** Uploads one file as multipart `file`; answers `{ fileId }`. */
+export function uploadFile(path: string, file: LocalFile) {
+  const form = new FormData();
+  // React Native's FormData takes { uri, name, type } for a file.
+  form.append('file', { uri: file.uri, name: file.name, type: file.mimeType } as unknown as Blob);
+  return api<{ fileId: string }>(path, { method: 'POST', form });
+}
+
+/** A fresh key so a retried payment is not taken twice. */
+export function idempotencyKey(): string {
+  const rnd = () => Math.random().toString(16).slice(2, 10);
+  return `${Date.now().toString(16)}-${rnd()}-${rnd()}`;
 }

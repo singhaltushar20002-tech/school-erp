@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Badge, Card, QueryView, Row, Screen, T } from '@/components/ui';
 import { colors } from '@/constants/theme';
@@ -57,6 +58,24 @@ export default function Home() {
                 {t.home.seeAttendance} ›
               </T>
             </Card>
+
+            <View style={styles.links}>
+              {(
+                [
+                  ['/quizzes', '📝', t.quiz.title],
+                  ['/results', '🏅', t.results.title],
+                  ['/timetable', '🗓️', t.timetable.title],
+                  ['/olympiads', '🏆', t.olympiads.title],
+                ] as const
+              ).map(([href, icon, label]) => (
+                <Card key={href} style={styles.link} onPress={() => router.push(href)} accessibilityLabel={label}>
+                  <Text style={styles.linkIcon}>{icon}</Text>
+                  <T style={{ fontWeight: '600', textAlign: 'center' }} numberOfLines={1}>
+                    {label}
+                  </T>
+                </Card>
+              ))}
+            </View>
 
             <Card onPress={() => router.push('/fees')} accessibilityLabel={t.home.seeFees}>
               <T variant="label">{t.home.dues}</T>
@@ -120,3 +139,9 @@ export default function Home() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  links: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  link: { flexBasis: '47%', flexGrow: 1, alignItems: 'center', paddingVertical: 14 },
+  linkIcon: { fontSize: 26 },
+});
