@@ -35,6 +35,9 @@ export function Screen({
     <SafeAreaView style={styles.screen} edges={edges}>
       <ScrollView
         contentContainerStyle={styles.screenContent}
+        // Under a navigation header (iOS 26 headers are see-through), let
+        // iOS inset the content so it starts below the header.
+        contentInsetAdjustmentBehavior={edges.includes('top') ? 'never' : 'automatic'}
         keyboardShouldPersistTaps="handled"
         refreshControl={
           onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} /> : undefined
