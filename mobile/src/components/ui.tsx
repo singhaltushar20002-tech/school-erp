@@ -99,12 +99,14 @@ export function Button({
   kind = 'primary',
   loading = false,
   disabled = false,
+  style,
 }: {
   label: string;
   onPress: () => void;
   kind?: 'primary' | 'secondary' | 'ghost' | 'danger';
   loading?: boolean;
   disabled?: boolean;
+  style?: StyleProp<ViewStyle>;
 }) {
   const off = disabled || loading;
   return (
@@ -118,6 +120,7 @@ export function Button({
         styles[`button_${kind}`],
         pressed && styles.pressed,
         off && styles.disabled,
+        style,
       ]}>
       {loading ? (
         <ActivityIndicator color={kind === 'primary' || kind === 'danger' ? '#fff' : colors.primary} />

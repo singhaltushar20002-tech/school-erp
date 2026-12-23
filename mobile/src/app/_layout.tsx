@@ -85,6 +85,14 @@ function RootStack() {
       </Stack.Protected>
       <Stack.Protected guard={open && kind === 'staff'}>
         <Stack.Screen name="staff" />
+        <Stack.Screen name="roll-call/[sectionId]" options={{ headerShown: true, title: t.roll.title }} />
+        <Stack.Screen name="homework-new" options={{ headerShown: true, title: t.setHw.new, presentation: 'modal' }} />
+        <Stack.Screen name="homework-item/[id]" options={{ headerShown: true, title: t.staffTabs.homework }} />
+        <Stack.Screen name="diary-new" options={{ headerShown: true, title: t.write.new, presentation: 'modal' }} />
+        <Stack.Screen name="diary-note/[id]" options={{ headerShown: true, title: t.staffTabs.diary }} />
+        <Stack.Screen name="leaves" options={{ headerShown: true, title: t.leaves.title, headerBackTitle: t.staffTabs.more }} />
+        <Stack.Screen name="staff-notices" options={{ headerShown: true, title: t.notices.title, headerBackTitle: t.staffTabs.more }} />
+        <Stack.Screen name="notice-new" options={{ headerShown: true, title: t.post.new, presentation: 'modal' }} />
       </Stack.Protected>
       <Stack.Protected guard={signedIn}>
         <Stack.Screen
