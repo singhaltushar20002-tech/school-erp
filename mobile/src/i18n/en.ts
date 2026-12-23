@@ -49,7 +49,7 @@ export const en = {
     notices: 'Notices',
   },
   child: {
-    classSection: 'Class {className} · {sectionName}',
+    classSection: '{className} · {sectionName}',
     roll: 'Roll {roll}',
     notEnrolled: 'Not placed in a class yet',
     switch: 'Switch child',

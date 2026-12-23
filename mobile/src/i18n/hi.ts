@@ -51,7 +51,7 @@ export const hi: Messages = {
     notices: 'सूचनाएँ',
   },
   child: {
-    classSection: 'कक्षा {className} · {sectionName}',
+    classSection: '{className} · {sectionName}',
     roll: 'रोल {roll}',
     notEnrolled: 'अभी किसी कक्षा में नहीं',
     switch: 'बच्चा बदलें',

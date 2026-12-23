@@ -16,14 +16,14 @@ const statusTone: Record<InvoiceStatus, Tone> = {
 
 function InvoiceCard({ invoice }: { invoice: Invoice }) {
   const { t, date } = useI18n();
-  const left = invoice.lines.reduce((sum, l) => sum + l.outstanding, 0);
+  const left = invoice.outstanding;
   return (
     <Card>
       <Row style={{ justifyContent: 'space-between' }}>
         <T variant="label">{invoice.number}</T>
         <Badge label={t.fees.status[invoice.status]} tone={statusTone[invoice.status]} />
       </Row>
-      {invoice.lines.map((l) => (
+      {invoice.lines.filter((l) => !l.cancelled).map((l) => (
         <Row key={l.id} style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
           <T style={{ flexShrink: 1 }}>{l.description}</T>
           <T>{formatMoney(l.net)}</T>

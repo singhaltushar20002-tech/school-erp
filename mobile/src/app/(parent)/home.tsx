@@ -107,7 +107,9 @@ export default function Home() {
                     <T numberOfLines={1} style={{ flexShrink: 1, fontWeight: n.read ? '400' : '600' }}>
                       {n.title}
                     </T>
-                    <T variant="small">{date(n.publishAt)}</T>
+                    <T variant="small" style={{ flexShrink: 0 }}>
+                      {date(n.publishAt)}
+                    </T>
                   </Row>
                 ))
               )}

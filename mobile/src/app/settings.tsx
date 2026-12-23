@@ -1,4 +1,4 @@
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button, Card, Screen, T } from '@/components/ui';
 import { colors, radius, space } from '@/constants/theme';
@@ -11,6 +11,11 @@ export default function SettingsScreen() {
   const user = session?.user;
 
   function confirmSignOut() {
+    if (Platform.OS === 'web') {
+      // React Native Web has no button alerts (web is only a dev preview).
+      if (globalThis.confirm?.(t.settings.signOutConfirm)) void signOut();
+      return;
+    }
     Alert.alert(t.settings.signOutConfirm, undefined, [
       { text: t.common.cancel, style: 'cancel' },
       { text: t.settings.signOut, style: 'destructive', onPress: () => void signOut() },

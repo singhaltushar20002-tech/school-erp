@@ -121,7 +121,8 @@ export interface Invoice {
   dueDate: string;
   status: InvoiceStatus;
   netTotal: number;
-  lines: { id: string; description: string; net: number; outstanding: number }[];
+  outstanding: number;
+  lines: { id: string; description: string; net: number; outstanding: number; cancelled: boolean }[];
 }
 
 export interface FeeStatement {
