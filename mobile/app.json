@@ -23,7 +23,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "in.schoolerp.app",
-      "permissions": [
+      "blockedPermissions": [
         "android.permission.RECORD_AUDIO"
       ]
     },
@@ -47,7 +47,8 @@
         "expo-image-picker",
         {
           "photosPermission": "Allow School ERP to pick photos of homework to hand in.",
-          "cameraPermission": "Allow School ERP to take photos of homework to hand in."
+          "cameraPermission": "Allow School ERP to take photos of homework to hand in.",
+          "microphonePermission": false
         }
       ],
       [
