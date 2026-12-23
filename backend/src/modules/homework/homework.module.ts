@@ -7,12 +7,16 @@ import { EnrollmentModule } from '~/modules/enrollments/enrollment.module';
 import { FileModule } from '~/modules/files/file.module';
 import { SectionModule } from '~/modules/sections/section.module';
 import { SettingsModule } from '~/modules/settings/settings.module';
-import { HomeworkController } from './homework.controller';
+import { DomainEventModule } from '~/modules/domain-events/domain-event.module';
+import { HomeworkController } from './controllers/homework.controller';
+import { StudyMaterialController } from './controllers/study-material.controller';
 import {
   HomeworkRepository,
   HomeworkSubmissionRepository,
-} from './homework.repository';
-import { HomeworkService } from './homework.service';
+  StudyMaterialRepository,
+} from './repositories/homework.repository';
+import { HomeworkService } from './services/homework.service';
+import { StudyMaterialService } from './services/study-material.service';
 
 @Module({
   imports: [
@@ -24,13 +28,16 @@ import { HomeworkService } from './homework.service';
     FileModule,
     SectionModule,
     SettingsModule,
+    DomainEventModule,
   ],
-  controllers: [HomeworkController],
+  controllers: [HomeworkController, StudyMaterialController],
   providers: [
     HomeworkRepository,
     HomeworkSubmissionRepository,
     HomeworkService,
+    StudyMaterialRepository,
+    StudyMaterialService,
   ],
-  exports: [HomeworkService],
+  exports: [HomeworkService, StudyMaterialService],
 })
 export class HomeworkModule {}

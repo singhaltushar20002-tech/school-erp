@@ -42,6 +42,9 @@ import {
 } from "../api"
 import { withChild } from "../portal-nav"
 import { ChildGate, PageFailed } from "./child-gate"
+import { OlympiadsTeaser } from "./child-olympiads"
+import { ChildQuizzes } from "./child-quizzes"
+import { ChildStudyMaterials, HandIn } from "./homework-hand-in"
 
 function useToday() {
   const display = useQuery(displaySettingsQuery())
@@ -66,7 +69,14 @@ function HomeworkBody({ child }: { child: PortalChild }) {
   if (list.isPending) return <Skeleton className="h-64 rounded-xl" />
   if (list.isError) return <PageFailed retry={list.refetch} />
   if (!list.data.length)
-    return <p className="text-sm text-muted-foreground">{t("none")}</p>
+    return (
+      <div className="flex flex-col gap-6">
+        <ChildQuizzes studentId={child.studentId} />
+        <OlympiadsTeaser studentId={child.studentId} />
+        <p className="text-sm text-muted-foreground">{t("none")}</p>
+        <ChildStudyMaterials studentId={child.studentId} />
+      </div>
+    )
   const due = list.data.filter((h) => h.dueDate >= today)
   const past = list.data.filter((h) => h.dueDate < today)
   const section = (title: string, items: typeof list.data) =>
@@ -127,6 +137,7 @@ function HomeworkBody({ child }: { child: PortalChild }) {
                       </a>
                     ))}
                   </div>
+                  <HandIn studentId={child.studentId} homework={h} />
                 </CardContent>
               </Card>
             </li>
@@ -136,8 +147,11 @@ function HomeworkBody({ child }: { child: PortalChild }) {
     )
   return (
     <div className="flex flex-col gap-6">
+      <ChildQuizzes studentId={child.studentId} />
+      <OlympiadsTeaser studentId={child.studentId} />
       {section(t("dueTitle"), due)}
       {section(t("pastTitle"), past)}
+      <ChildStudyMaterials studentId={child.studentId} />
     </div>
   )
 }

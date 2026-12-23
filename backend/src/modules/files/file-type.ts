@@ -8,6 +8,14 @@ export const MIME = {
   webp: 'image/webp',
   pdf: 'application/pdf',
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  /**
+   * Older Office files (.doc, .xls, .ppt) share one container format and
+   * can't be told apart by their first bytes; the download keeps the
+   * original file name, so Office opens them correctly.
+   */
+  msOffice: 'application/x-ole-storage',
   zip: 'application/zip',
   csv: 'text/csv',
 } as const;
@@ -35,7 +43,8 @@ function isText(buf: Buffer): boolean {
 
 /**
  * The detected MIME type, or null when the content isn't one we accept. A
- * ZIP is reported as XLSX only when it contains the OOXML workbook part.
+ * ZIP is reported as an Office file (XLSX, DOCX, PPTX) only when it contains
+ * that format's main part.
  */
 export function detectMime(buf: Buffer): AllowedMime | null {
   if (startsWith(buf, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) {
@@ -47,7 +56,14 @@ export function detectMime(buf: Buffer): AllowedMime | null {
   }
   if (startsWith(buf, ascii('%PDF-'))) return MIME.pdf;
   if (startsWith(buf, [0x50, 0x4b, 0x03, 0x04])) {
-    return buf.includes('xl/workbook.xml') ? MIME.xlsx : MIME.zip;
+    if (buf.includes('xl/workbook.xml')) return MIME.xlsx;
+    if (buf.includes('word/document.xml')) return MIME.docx;
+    if (buf.includes('ppt/presentation.xml')) return MIME.pptx;
+    return MIME.zip;
+  }
+  // Compound File Binary: .doc, .xls, .ppt (Office 97–2003).
+  if (startsWith(buf, [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])) {
+    return MIME.msOffice;
   }
   return isText(buf) ? MIME.csv : null;
 }

@@ -40,6 +40,7 @@ import {
   homeworkListQuery,
   homeworkOptionsQuery,
   setHomework,
+  LEARNING_ACCEPT,
   uploadHomeworkFile,
 } from "../api"
 
@@ -145,15 +146,16 @@ function SetHomeworkDialog({
   const [title, setTitle] = useState("")
   const [description, setDescription] = useState("")
   const [dueDate, setDueDate] = useState(today)
-  const [file, setFile] = useState<File | null>(null)
+  const [files, setFiles] = useState<File[]>([])
   const input = useRef<HTMLInputElement>(null)
   const list = options.data ?? []
   const save = useMutation({
     mutationFn: async () => {
       const [sectionId, classSubjectId] = pair.split(":")
-      const attachmentFileIds = file
-        ? [(await uploadHomeworkFile(file)).fileId]
-        : []
+      const attachmentFileIds: string[] = []
+      for (const file of files) {
+        attachmentFileIds.push((await uploadHomeworkFile(file)).fileId)
+      }
       return setHomework({
         sectionId,
         classSubjectId,
@@ -240,16 +242,23 @@ function SetHomeworkDialog({
               >
                 <PaperclipIcon data-icon="inline-start" />
                 <span className="truncate">
-                  {file ? file.name : t("attach")}
+                  {files.length === 0
+                    ? t("attach")
+                    : files.length === 1
+                      ? files[0].name
+                      : t("filesChosen", { n: files.length })}
                 </span>
               </Button>
               <input
                 ref={input}
                 type="file"
-                accept="application/pdf,image/png,image/jpeg,image/webp"
+                accept={LEARNING_ACCEPT}
+                multiple
                 className="sr-only"
                 tabIndex={-1}
-                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                onChange={(e) =>
+                  setFiles([...(e.target.files ?? [])].slice(0, 5))
+                }
               />
             </div>
           </div>

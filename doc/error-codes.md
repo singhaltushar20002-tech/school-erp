@@ -126,6 +126,16 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | ---- | ----------------- |
 | `NOT_A_STAFF_ROLE` | A designation can only default to a staff role |
 
+## diary
+
+| Code | Message (English) |
+| ---- | ----------------- |
+| `DIARY_ALREADY_REPLIED` | Already replied |
+| `DIARY_ALREADY_SEEN` | Families have already seen it |
+| `DIARY_FILE_INVALID` | Attach files uploaded for the diary |
+| `DIARY_REPLY_NOT_ALLOWED` | This note doesn't take replies |
+| `DIARY_STUDENT_NOT_IN_SECTION` | Every student must be in the section |
+
 ## employees
 
 | Code | Message (English) |
@@ -257,8 +267,13 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 
 | Code | Message (English) |
 | ---- | ----------------- |
+| `HOMEWORK_ALREADY_CHECKED` | The teacher has already checked this |
 | `HOMEWORK_DUE_PAST` | The due date has already passed |
+| `HOMEWORK_EMPTY_HAND_IN` | Add a file or a note |
+| `HOMEWORK_FILE_NOT_YOURS` | Upload the file again |
+| `HOMEWORK_NOT_HANDED_IN` | This student has not handed it in |
 | `HOMEWORK_SUBJECT_MISMATCH` | That subject isn't taught in this section |
+| `MATERIAL_FILE_INVALID` | Upload the file again |
 
 ## idempotency
 
@@ -302,6 +317,18 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | `GOOGLE_SIGNIN_DISABLED` | Google sign-in is not enabled |
 | `INVALID_INTENT` | intent must be signin or signup |
 | `INVALID_RETURN_HOST` | Signup starts on the product domain |
+
+## olympiads
+
+| Code | Message (English) |
+| ---- | ----------------- |
+| `OLYMPIAD_ALREADY_PAID` | Already paid: ask the school for a refund |
+| `OLYMPIAD_DATES_INVALID` | The registration deadline has passed |
+| `OLYMPIAD_FEE_NEEDS_BILLING` | An olympiad with a fee bills families: someone who can bill fees must publish it |
+| `OLYMPIAD_FILE_INVALID` | Attach files uploaded for the olympiad |
+| `OLYMPIAD_HAS_PAYMENTS` | Some families have paid: cancel their receipts (refund) first |
+| `OLYMPIAD_REGISTRATION_CLOSED` | Registration is closed |
+| `OLYMPIAD_WRONG_STATUS` | Not possible while the olympiad is ${o.status} |
 
 ## onboarding
 
@@ -368,6 +395,26 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | `PROMOTION_WRONG_STATUS` | The batch is ${batch.status}, not ${status} |
 | `ROLL_REPEATED` | — |
 | `ROLLBACK_WINDOW_PASSED` | A promotion can only be rolled back within 24 hours |
+
+## quizzes
+
+| Code | Message (English) |
+| ---- | ----------------- |
+| `INVALID_QUESTION` | — |
+| `QUIZ_ALREADY_TAKEN` | Already taken |
+| `QUIZ_ATTEMPT_OPEN` | Still being taken |
+| `QUIZ_CLOSED` | It has closed |
+| `QUIZ_CLOSES_PAST` | The closing time has already passed |
+| `QUIZ_HAS_ATTEMPTS` | Students have already taken it |
+| `QUIZ_MARKS_OUT_OF_RANGE` | Marks must be between 0 and ${question.marks} |
+| `QUIZ_NO_QUESTIONS` | Add at least one question |
+| `QUIZ_NOT_OPEN` | It hasn't opened yet |
+| `QUIZ_PUBLISHED` | A published quiz can no longer be changed |
+| `QUIZ_QUESTION_INVALID` | Question ${i + 1}: ${message} |
+| `QUIZ_SUBJECT_MISMATCH` | That subject isn't taught in every chosen section |
+| `QUIZ_SUBMITTED` | Already submitted |
+| `QUIZ_TIME_UP` | Time's up: your answers were submitted |
+| `QUIZ_WINDOW_INVALID` | It must close after it opens |
 
 ## rbac
 

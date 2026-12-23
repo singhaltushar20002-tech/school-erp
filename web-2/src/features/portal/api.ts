@@ -446,8 +446,59 @@ export interface PortalHomework {
   assignedOn: string
   dueDate: string
   handedIn: boolean
+  submission: {
+    source: "teacher" | "online"
+    handedInAt: string
+    late: boolean
+    note: string | null
+    files: { fileId: string; name: string; url: string | null }[]
+    feedback: string | null
+    grade: string | null
+    checkedAt: string | null
+  } | null
   attachmentLinks: { fileId: string; name: string; url: string }[]
 }
+
+/** A file of the child's work, to hand in. */
+export const uploadHomeworkWork = async (id: string, file: File) => {
+  const form = new FormData()
+  form.append("file", file)
+  return apiFetch<{ fileId: string }>(`${child(id)}/homework/files`, {
+    method: "POST",
+    body: form,
+  })
+}
+
+/** Hands the homework in online (again, until the teacher has checked it). */
+export const handInHomework = (
+  id: string,
+  homeworkId: string,
+  body: { fileIds?: string[]; note?: string }
+) =>
+  apiFetch<PortalHomework>(`${child(id)}/homework/${homeworkId}/hand-in`, {
+    method: "POST",
+    body,
+  })
+
+export interface PortalStudyMaterial {
+  id: string
+  subjectName: string
+  kind:
+    "worksheet" | "assignment" | "test_paper" | "notes" | "syllabus" | "other"
+  title: string
+  description: string | null
+  files: { fileId: string; name: string; url: string | null }[]
+  createdAt: string
+}
+
+export const childStudyMaterialsQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["portal", "children", id, "study-materials"] as const,
+    queryFn: ({ signal }) =>
+      apiFetch<PortalStudyMaterial[]>(`${child(id)}/study-materials`, {
+        signal,
+      }),
+  })
 
 export const childHomeworkQuery = (id: string) =>
   queryOptions({
@@ -494,4 +545,204 @@ export const childLibraryQuery = (id: string) =>
     queryKey: ["portal", "children", id, "library"] as const,
     queryFn: ({ signal }) =>
       apiFetch<Loan[]>(`${child(id)}/library`, { signal }),
+  })
+
+// --- Quizzes and tests ----------------------------------------------------
+
+export type PortalQuizState =
+  "upcoming" | "open" | "in_progress" | "missed" | "submitted" | "graded"
+
+export interface PortalQuiz {
+  id: string
+  kind: "quiz" | "test"
+  title: string
+  subjectName: string
+  opensAt: string
+  closesAt: string
+  timeLimitMinutes: number | null
+  totalMarks: number
+  state: PortalQuizState
+  attemptId: string | null
+  score: number | null
+}
+
+export interface PortalQuizQuestion {
+  id: string
+  type: "single" | "multiple" | "true_false" | "number" | "short"
+  text: string
+  options: { id: string; text: string }[]
+  marks: number
+}
+
+export type PortalAnswer = string[] | boolean | number | string
+
+export interface PortalQuizPaper {
+  attemptId: string
+  quizId: string
+  title: string
+  instructions: string | null
+  totalMarks: number
+  deadlineAt: string
+  serverNow: string
+  answers: Record<string, PortalAnswer>
+  questions: PortalQuizQuestion[]
+}
+
+export interface PortalQuizResult {
+  quizId: string
+  title: string
+  status: "submitted" | "graded"
+  score: number | null
+  totalMarks: number
+  submittedAt: string | null
+  answersShown: boolean
+  questions: (PortalQuizQuestion & {
+    given: PortalAnswer | null
+    awarded: number | null
+    answerKey: {
+      optionIds?: string[]
+      truth?: boolean
+      value?: number
+      tolerance?: number
+      accepted?: string[]
+    } | null
+    explanation: string | null
+  })[]
+}
+
+export const childQuizzesQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["portal", "children", id, "quizzes"] as const,
+    queryFn: ({ signal }) =>
+      apiFetch<PortalQuiz[]>(`${child(id)}/quizzes`, { signal }),
+  })
+
+export const childQuizPaperQuery = (id: string, quizId: string) =>
+  queryOptions({
+    queryKey: ["portal", "children", id, "quizzes", quizId, "paper"] as const,
+    queryFn: ({ signal }) =>
+      apiFetch<PortalQuizPaper>(`${child(id)}/quizzes/${quizId}/paper`, {
+        signal,
+      }),
+    retry: false,
+    staleTime: Infinity,
+  })
+
+export const childQuizResultQuery = (id: string, quizId: string) =>
+  queryOptions({
+    queryKey: ["portal", "children", id, "quizzes", quizId, "result"] as const,
+    queryFn: ({ signal }) =>
+      apiFetch<PortalQuizResult>(`${child(id)}/quizzes/${quizId}/result`, {
+        signal,
+      }),
+  })
+
+export const startQuiz = (id: string, quizId: string) =>
+  apiFetch<PortalQuizPaper>(`${child(id)}/quizzes/${quizId}/start`, {
+    method: "POST",
+  })
+
+export const saveQuizAnswers = (
+  id: string,
+  attemptId: string,
+  answers: Record<string, PortalAnswer | null>
+) =>
+  apiFetch<{ saved: number }>(
+    `${child(id)}/quizzes/attempts/${attemptId}/answers`,
+    { method: "PUT", body: { answers } }
+  )
+
+export const submitQuiz = (
+  id: string,
+  attemptId: string,
+  answers: Record<string, PortalAnswer | null>
+) =>
+  apiFetch<PortalQuizResult>(
+    `${child(id)}/quizzes/attempts/${attemptId}/submit`,
+    { method: "POST", body: { answers } }
+  )
+
+// --- School diary ---------------------------------------------------------
+
+export interface PortalDiaryNote {
+  id: string
+  category:
+    | "note"
+    | "reminder"
+    | "event"
+    | "behaviour"
+    | "achievement"
+    | "health"
+    | "other"
+  title: string
+  body: string
+  entryDate: string
+  authorName: string
+  needsSignature: boolean
+  allowReply: boolean
+  files: { fileId: string; name: string; url: string }[]
+  seenAt: string | null
+  signerName: string | null
+  reply: string | null
+}
+
+export const childDiaryQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["portal", "children", id, "diary"] as const,
+    queryFn: ({ signal }) =>
+      apiFetch<PortalDiaryNote[]>(`${child(id)}/diary`, { signal }),
+  })
+
+/** Signs the note as seen (once), with an optional reply. */
+export const signDiaryNote = (id: string, entryId: string, reply?: string) =>
+  apiFetch<PortalDiaryNote>(`${child(id)}/diary/${entryId}/seen`, {
+    method: "POST",
+    body: reply ? { reply } : {},
+  })
+
+// --- Olympiads --------------------------------------------------------------
+
+export interface PortalOlympiad {
+  id: string
+  title: string
+  organiser: string
+  subject: string
+  description: string
+  website: string | null
+  examDate: string
+  registrationDeadline: string
+  /** Minor units; 0 = free. */
+  fee: number
+  status: "open" | "closed" | "cancelled"
+  files: { fileId: string; name: string; url: string }[]
+  canRegister: boolean
+  registration: {
+    status: "registered" | "withdrawn"
+    registeredAt: string
+    invoiceId: string | null
+    outstanding: number
+    paid: boolean
+    /** When the fee was settled, and the receipt that settled it. */
+    paidAt: string | null
+    receiptId: string | null
+    receiptNumber: string | null
+    canWithdraw: boolean
+  } | null
+}
+
+export const childOlympiadsQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["portal", "children", id, "olympiads"] as const,
+    queryFn: ({ signal }) =>
+      apiFetch<PortalOlympiad[]>(`${child(id)}/olympiads`, { signal }),
+  })
+
+export const olympiadRegistration = (
+  id: string,
+  olympiadId: string,
+  action: "register" | "withdraw"
+) =>
+  apiFetch<PortalOlympiad>(`${child(id)}/olympiads/${olympiadId}/${action}`, {
+    method: "POST",
+    body: {},
   })

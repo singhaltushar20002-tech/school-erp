@@ -88,6 +88,96 @@ export const DEFAULT_TEMPLATES: Record<
       body: '{student_name} का कैंटीन बैलेंस {balance} है। अभिभावक पोर्टल या विद्यालय कार्यालय में रिचार्ज करें।',
     },
   },
+  homeworkSet: {
+    en: {
+      subject: 'New {subject} homework for {student_name}',
+      body: '{title}. Due {due_date}. See it in the parent portal.',
+    },
+    hi: {
+      subject: '{student_name} के लिए {subject} का नया गृहकार्य',
+      body: '{title}। जमा करने की तिथि {due_date}। अभिभावक पोर्टल में देखें।',
+    },
+  },
+  materialPosted: {
+    en: {
+      subject: 'New {subject} study material for {student_name}',
+      body: '{title}. Download it in the parent portal.',
+    },
+    hi: {
+      subject: '{student_name} के लिए {subject} की नई अध्ययन सामग्री',
+      body: '{title}। अभिभावक पोर्टल से डाउनलोड करें।',
+    },
+  },
+  homeworkChecked: {
+    en: {
+      subject: "{student_name}'s homework was checked",
+      body: '{title}{grade}: the teacher has checked it. See the comments in the parent portal.',
+    },
+    hi: {
+      subject: '{student_name} का गृहकार्य जाँचा गया',
+      body: '{title}{grade}: शिक्षक ने जाँच लिया है। टिप्पणियाँ अभिभावक पोर्टल में देखें।',
+    },
+  },
+  quizPublished: {
+    en: {
+      subject: 'New {subject} {kind} for {student_name}',
+      body: '{title}: open from {opens} to {closes}. Take it in the parent portal.',
+    },
+    hi: {
+      subject: '{student_name} के लिए {subject} की नई {kind}',
+      body: '{title}: {opens} से {closes} तक खुली है। अभिभावक पोर्टल में दें।',
+    },
+  },
+  quizResult: {
+    en: {
+      subject: "{student_name}'s result: {title}",
+      body: '{student_name} scored {score} out of {total} in {title}.',
+    },
+    hi: {
+      subject: '{student_name} का परिणाम: {title}',
+      body: '{student_name} ने {title} में {total} में से {score} अंक प्राप्त किए।',
+    },
+  },
+  olympiadPublished: {
+    en: {
+      subject: '{title} for {student_name}: register by {deadline}',
+      body: '{organiser} {title} on {exam_date}. Fee: {fee}. Register {student_name} by {deadline} in the parent portal, where you can also see the syllabus and sample papers.',
+    },
+    hi: {
+      subject: '{student_name} के लिए {title}: {deadline} तक पंजीकरण करें',
+      body: '{organiser} की {title} {exam_date} को। शुल्क: {fee}। {student_name} का पंजीकरण {deadline} तक अभिभावक पोर्टल में करें, जहाँ पाठ्यक्रम और नमूना प्रश्नपत्र भी देख सकते हैं।',
+    },
+  },
+  olympiadCancelled: {
+    en: {
+      subject: '{title} is cancelled',
+      body: '{title}, which {student_name} was registered for, is cancelled: {reason}. Any unpaid fee bill has been cancelled.',
+    },
+    hi: {
+      subject: '{title} रद्द हो गई है',
+      body: '{title}, जिसके लिए {student_name} पंजीकृत था/थी, रद्द हो गई है: {reason}। बकाया शुल्क बिल रद्द कर दिया गया है।',
+    },
+  },
+  diaryPosted: {
+    en: {
+      subject: 'Diary note for {student_name}: {title}',
+      body: '{author} wrote in the school diary: {title}. Read it and sign it as seen in the parent portal.',
+    },
+    hi: {
+      subject: '{student_name} के लिए डायरी नोट: {title}',
+      body: '{author} ने स्कूल डायरी में लिखा: {title}। अभिभावक पोर्टल में पढ़ें और देखा हुआ चिह्नित करें।',
+    },
+  },
+  diaryReply: {
+    en: {
+      subject: 'Reply from {parent} about {student_name}',
+      body: '{parent} replied to your diary note "{title}".',
+    },
+    hi: {
+      subject: '{student_name} के बारे में {parent} का जवाब',
+      body: '{parent} ने आपके डायरी नोट "{title}" का जवाब दिया।',
+    },
+  },
   resultPublished: {
     en: {
       subject: '{result_name} results are out',

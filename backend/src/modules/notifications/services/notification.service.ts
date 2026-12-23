@@ -30,8 +30,10 @@ import {
   NotificationRepository,
   NotificationTemplateRepository,
 } from '../repositories/notification.repositories';
+import { PushDeviceRepository } from '../repositories/push-device.repository';
 
 export const EMAIL_DELIVERY_JOB = 'deliver-email';
+export const PUSH_DELIVERY_JOB = 'deliver-push';
 
 export type TemplateVars = Record<string, string | number>;
 
@@ -50,7 +52,8 @@ export interface NotifyInput {
  * event (`notifications.events`). Texts come from the school's templates,
  * else the code defaults, in the school's language. Every message is
  * logged in `delivery_logs` (the communication log); emails are sent by a
- * retried job. SMS and push plug in here in Phase 1b.
+ * retried job. In-app notifications also go to the recipients' phones as
+ * push messages (the mobile app), through a job. SMS plugs in here later.
  */
 @Injectable()
 export class NotificationService {
@@ -60,6 +63,7 @@ export class NotificationService {
     private readonly notificationRepo: NotificationRepository,
     private readonly templateRepo: NotificationTemplateRepository,
     private readonly logRepo: DeliveryLogRepository,
+    private readonly devices: PushDeviceRepository,
     private readonly members: OrgUserService,
     private readonly settings: SettingsService,
     private readonly queue: JobQueue,
@@ -111,6 +115,35 @@ export class NotificationService {
         })),
       );
       inApp = rows.length;
+
+      // The same text to the phones they signed in on (the mobile app).
+      const withPhones = new Set(
+        (await this.devices.forUsers(rows.map((r) => r.userId))).map(
+          (d) => d.userId,
+        ),
+      );
+      const items = rows
+        .filter((r) => withPhones.has(r.userId))
+        .map((r) => ({
+          userId: r.userId,
+          title: r.title,
+          body: r.body,
+          link: r.link,
+          type: input.key,
+          data: r.data,
+        }));
+      if (items.length) {
+        await this.queue.enqueue(
+          QUEUES.notifications,
+          PUSH_DELIVERY_JOB,
+          {
+            orgId: this.ds.orgId,
+            actorUserId: this.context.current().userId,
+            data: { items },
+          },
+          { attempts: 1 },
+        );
+      }
     }
 
     let email = 0;
@@ -151,6 +184,16 @@ export class NotificationService {
       email = logs.length;
     }
     return { inApp, email };
+  }
+
+  // --- The viewer's phones (mobile app push) ---------------------------------
+
+  registerDevice(userId: string, token: string, platform: string) {
+    return this.devices.register(userId, token, platform);
+  }
+
+  forgetDevice(userId: string, token: string) {
+    return this.devices.forget(userId, token);
   }
 
   // --- The viewer's notifications --------------------------------------------

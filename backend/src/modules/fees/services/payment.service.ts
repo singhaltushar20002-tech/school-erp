@@ -23,6 +23,7 @@ import { patternScope } from '~/modules/numbering/numbering-pattern';
 import { SettingsService } from '~/modules/settings/services/settings.service';
 import { StudentService } from '~/modules/students/services/student.service';
 import { allocate, AllocationError, lineOutstanding } from '../domain/fee-math';
+import { PaymentListeners } from './payment-listeners';
 import { CreatePaymentDto, FilterPaymentDto } from '../dto/payment.dto';
 import type { InvoiceLine } from '../entities/invoice.entity';
 import type { Payment, Receipt } from '../entities/payment.entity';
@@ -72,6 +73,7 @@ export class PaymentService {
     private readonly audit: AuditService,
     private readonly context: RequestContext,
     @Inject(TENANT_DATASOURCE) private readonly ds: TenantDataSourceProxy,
+    private readonly listeners: PaymentListeners,
   ) {}
 
   /**
@@ -191,6 +193,18 @@ export class PaymentService {
           allocations: parts,
         },
       });
+      await this.listeners.emit(
+        {
+          kind: 'paid',
+          invoiceIds: [
+            ...new Set(parts.map((p) => byId.get(p.lineId)!.invoiceId)),
+          ],
+          receiptId: receipt.id,
+          receiptNumber: receipt.number,
+          at: now,
+        },
+        this.ds,
+      );
       await this.events.record(DOMAIN_EVENTS.PAYMENT_RECEIVED, {
         paymentId: payment.id,
         receiptId: receipt.id,
@@ -271,6 +285,16 @@ export class PaymentService {
         cancelledBy: userId,
         cancelledAt: now,
       });
+      await this.listeners.emit(
+        {
+          kind: 'cancelled',
+          invoiceIds: [...new Set(allocations.map((a) => a.invoiceId))],
+          receiptId: id,
+          receiptNumber: receipt.number,
+          at: now,
+        },
+        this.ds,
+      );
       await this.reversalRepo.saveNew({
         paymentId: payment.id,
         receiptId: id,

@@ -23,6 +23,13 @@ describe('detectMime', () => {
     ]);
     expect(detectMime(zip)).toBe(MIME.zip);
     expect(detectMime(xlsx)).toBe(MIME.xlsx);
+    const zipWith = (part: string) =>
+      Buffer.concat([bytes(0x50, 0x4b, 0x03, 0x04), Buffer.from(part)]);
+    expect(detectMime(zipWith('word/document.xml'))).toBe(MIME.docx);
+    expect(detectMime(zipWith('ppt/presentation.xml'))).toBe(MIME.pptx);
+    expect(
+      detectMime(bytes(0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 0)),
+    ).toBe(MIME.msOffice);
   });
 
   it('accepts UTF-8 text (including Bangla) as CSV', () => {

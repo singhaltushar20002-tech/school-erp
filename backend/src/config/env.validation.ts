@@ -81,6 +81,9 @@ export const envValidationSchema = Joi.object({
   MAIL_USER: Joi.string().allow('').optional(),
   MAIL_PASS: Joi.string().allow('').optional(),
   MAIL_FROM_NAME: Joi.string().optional(),
+  // Mobile push through Expo (the URL is overridable for tests).
+  EXPO_PUSH_URL: Joi.string().uri().optional(),
+  EXPO_ACCESS_TOKEN: Joi.string().optional(),
   MAIL_FROM_ADDRESS: Joi.string().optional(),
   // Online payments: `test` (fake checkout, never in production),
   // `razorpay`, or `none`. Unset: `test` in development, `none` in production.

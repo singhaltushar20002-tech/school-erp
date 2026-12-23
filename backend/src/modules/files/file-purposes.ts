@@ -9,6 +9,15 @@ export interface FilePurpose {
 
 const MB = 1024 * 1024;
 const IMAGES = [MIME.png, MIME.jpeg, MIME.webp] as const;
+/** What teachers share and students hand in: PDF, Office files, pictures. */
+const LEARNING = [
+  ...IMAGES,
+  MIME.pdf,
+  MIME.docx,
+  MIME.xlsx,
+  MIME.pptx,
+  MIME.msOffice,
+] as const;
 
 /**
  * What can be stored, per use. Uploads are checked against their purpose:
@@ -34,6 +43,10 @@ export const FILE_PURPOSES = {
     mimes: [...IMAGES, MIME.pdf],
     maxBytes: 10 * MB,
   },
+  /** Homework attachments and study material (worksheets, notes, tests). */
+  learning: { folder: 'learning', mimes: LEARNING, maxBytes: 25 * MB },
+  /** Work a student hands in for homework. */
+  homework_work: { folder: 'homework', mimes: LEARNING, maxBytes: 15 * MB },
   import: {
     folder: 'imports',
     mimes: [MIME.xlsx, MIME.csv],

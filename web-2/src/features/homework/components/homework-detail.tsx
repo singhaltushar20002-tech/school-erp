@@ -1,12 +1,24 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { DownloadIcon, Trash2Icon } from "lucide-react"
+import { DownloadIcon, MessageSquareTextIcon, Trash2Icon } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 
+import { Badge } from "~/components/ui/badge"
 import { Button } from "~/components/ui/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "~/components/ui/dialog"
+import { Input } from "~/components/ui/input"
+import { Label } from "~/components/ui/label"
+import { Textarea } from "~/components/ui/textarea"
 import { Skeleton } from "~/components/ui/skeleton"
 import { toast } from "~/components/ui/toast"
 import { allows } from "~/features/access/permissions"
@@ -19,6 +31,7 @@ import {
   deleteHomework,
   homeworkKeys,
   homeworkQuery,
+  reviewSubmission,
   saveSubmissions,
   type HomeworkDetail as Detail,
 } from "../api"
@@ -65,7 +78,10 @@ function Body({ hw }: { hw: Detail }) {
       router.push("/dashboard/homework")
     },
   })
-  const missing = hw.roster.filter((r) => !handed.has(r.enrollmentId))
+  const [reviewing, setReviewing] = useState<string | null>(null)
+  const missing = hw.roster.filter(
+    (r) => !handed.has(r.enrollmentId) && r.submission?.source !== "online"
+  )
   const toggle = (id: string, on: boolean) =>
     setHanded((s) => {
       const next = new Set(s)
@@ -136,23 +152,83 @@ function Body({ hw }: { hw: Detail }) {
             )}
           </div>
           <ul className="flex flex-col divide-y">
-            {hw.roster.map((r) => (
-              <li key={r.enrollmentId}>
-                <label className="flex items-center gap-3 py-2 text-sm">
-                  <input
-                    type="checkbox"
-                    className="size-4"
-                    disabled={!canEdit}
-                    checked={handed.has(r.enrollmentId)}
-                    onChange={(e) => toggle(r.enrollmentId, e.target.checked)}
-                  />
-                  <span className="w-8 text-muted-foreground tabular-nums">
-                    {r.rollNo ?? "—"}
-                  </span>
-                  <span className="font-medium">{r.name}</span>
-                </label>
-              </li>
-            ))}
+            {hw.roster.map((r) => {
+              const sub = r.submission
+              const online = sub?.source === "online"
+              return (
+                <li key={r.enrollmentId} className="py-2">
+                  <div className="flex items-center gap-3 text-sm">
+                    <label className="flex flex-1 items-center gap-3">
+                      <input
+                        type="checkbox"
+                        className="size-4"
+                        disabled={!canEdit || online}
+                        checked={online || handed.has(r.enrollmentId)}
+                        onChange={(e) =>
+                          toggle(r.enrollmentId, e.target.checked)
+                        }
+                      />
+                      <span className="w-8 text-muted-foreground tabular-nums">
+                        {r.rollNo ?? "—"}
+                      </span>
+                      <span className="font-medium">{r.name}</span>
+                      {online && <Badge variant="outline">{t("online")}</Badge>}
+                      {sub?.late && (
+                        <Badge variant="destructive">{t("late")}</Badge>
+                      )}
+                      {sub?.checkedAt && (
+                        <Badge variant="secondary">
+                          {sub.grade
+                            ? t("checkedGrade", { grade: sub.grade })
+                            : t("checked")}
+                        </Badge>
+                      )}
+                    </label>
+                    {canEdit && sub && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setReviewing(r.enrollmentId)}
+                      >
+                        <MessageSquareTextIcon data-icon="inline-start" />
+                        {sub.checkedAt ? t("editFeedback") : t("giveFeedback")}
+                      </Button>
+                    )}
+                  </div>
+                  {online && (
+                    <div className="ms-[4.25rem] mt-1 flex flex-col gap-1 text-sm">
+                      {sub.note && (
+                        <p className="whitespace-pre-line text-muted-foreground">
+                          {sub.note}
+                        </p>
+                      )}
+                      <div className="flex flex-wrap gap-3">
+                        {sub.files.map((a) => (
+                          <a
+                            key={a.fileId}
+                            href={a.url ?? undefined}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+                          >
+                            <DownloadIcon className="size-3.5" />
+                            {a.name}
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {sub?.feedback && (
+                    <p className="ms-[4.25rem] mt-1 text-sm">
+                      <span className="text-muted-foreground">
+                        {t("feedbackLabel")}
+                      </span>{" "}
+                      {sub.feedback}
+                    </p>
+                  )}
+                </li>
+              )
+            })}
           </ul>
         </WidgetCard>
         <WidgetCard
@@ -175,6 +251,13 @@ function Body({ hw }: { hw: Detail }) {
           )}
         </WidgetCard>
       </div>
+      {reviewing && (
+        <ReviewDialog
+          hw={hw}
+          enrollmentId={reviewing}
+          onClose={() => setReviewing(null)}
+        />
+      )}
       {canEdit && (
         <div className="fixed inset-x-0 bottom-0 z-20 border-t bg-background/95 p-3 backdrop-blur md:left-(--sidebar-width)">
           <div className="mx-auto flex max-w-5xl items-center gap-2">
@@ -202,5 +285,83 @@ function Body({ hw }: { hw: Detail }) {
         </div>
       )}
     </div>
+  )
+}
+
+/** The teacher's comments and grade on one hand-in. */
+function ReviewDialog({
+  hw,
+  enrollmentId,
+  onClose,
+}: {
+  hw: Detail
+  enrollmentId: string
+  onClose: () => void
+}) {
+  const t = useTranslations("homework")
+  const queryClient = useQueryClient()
+  const row = hw.roster.find((r) => r.enrollmentId === enrollmentId)
+  const [feedback, setFeedback] = useState(row?.submission?.feedback ?? "")
+  const [grade, setGrade] = useState(row?.submission?.grade ?? "")
+  const save = useMutation({
+    mutationFn: () =>
+      reviewSubmission(hw.id, enrollmentId, {
+        feedback: feedback.trim() || undefined,
+        grade: grade.trim() || undefined,
+      }),
+    onSuccess: async (data) => {
+      queryClient.setQueryData(homeworkKeys.detail(hw.id), data)
+      await queryClient.invalidateQueries({ queryKey: homeworkKeys.list })
+      toast.add({ title: t("feedbackSaved"), type: "success" })
+      onClose()
+    },
+    onError: (error) =>
+      toast.add({
+        title: t("failed"),
+        description: isApiError(error) ? error.message : undefined,
+        type: "error",
+      }),
+  })
+  return (
+    <Dialog open onOpenChange={(o) => !o && !save.isPending && onClose()}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>
+            {t("feedbackTitle", { name: row?.name ?? "" })}
+          </DialogTitle>
+          <DialogDescription>{t("feedbackHint")}</DialogDescription>
+        </DialogHeader>
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="hw-feedback">{t("feedbackLabel")}</Label>
+            <Textarea
+              id="hw-feedback"
+              rows={4}
+              maxLength={2000}
+              value={feedback}
+              onChange={(e) => setFeedback(e.target.value)}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="hw-grade">{t("gradeLabel")}</Label>
+            <Input
+              id="hw-grade"
+              maxLength={20}
+              placeholder={t("gradePlaceholder")}
+              value={grade}
+              onChange={(e) => setGrade(e.target.value)}
+            />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            {t("cancel")}
+          </Button>
+          <Button disabled={save.isPending} onClick={() => save.mutate()}>
+            {t("saveFeedback")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }

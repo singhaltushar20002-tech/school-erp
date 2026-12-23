@@ -38,8 +38,9 @@ import {
   CreateHomeworkDto,
   FilterHomeworkDto,
   SetSubmissionsDto,
-} from './dto/homework.dto';
-import { HomeworkService } from './homework.service';
+  ReviewSubmissionDto,
+} from '../dto/homework.dto';
+import { HomeworkService } from '../services/homework.service';
 
 /** Homework and submissions; teachers see and set their own subjects'. */
 @ApiTags('Tenant / Homework')
@@ -132,6 +133,23 @@ export class HomeworkController {
     return this.homework.setSubmissions(
       id,
       dto.enrollmentIds,
+      await this.assigned(PERMISSIONS.HOMEWORK_MANAGE),
+    );
+  }
+
+  /** Comments and a grade on one student's hand-in; the family is told. */
+  @Put(':id/submissions/:enrollmentId/review')
+  @RequirePermissions(PERMISSIONS.HOMEWORK_MANAGE)
+  @ResponseMessage('Feedback saved')
+  async review(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('enrollmentId', ParseUUIDPipe) enrollmentId: string,
+    @Body() dto: ReviewSubmissionDto,
+  ) {
+    return this.homework.review(
+      id,
+      enrollmentId,
+      dto,
       await this.assigned(PERMISSIONS.HOMEWORK_MANAGE),
     );
   }

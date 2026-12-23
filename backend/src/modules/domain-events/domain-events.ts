@@ -22,6 +22,29 @@ export const DOMAIN_EVENTS = {
    */
   COLLECTION_OPENED: 'collection.opened',
   /**
+   * Homework and study material. Payload: `studentIds`, `title`,
+   * `subject`, plus `dueDate` (homework) or `kind` (material); a checked
+   * hand-in has one `studentId`, `title` and `grade`. Families are told.
+   */
+  HOMEWORK_SET: 'homework.set',
+  MATERIAL_POSTED: 'material.posted',
+  HOMEWORK_CHECKED: 'homework.checked',
+  /**
+   * Quizzes. Published: `studentIds`, `title`, `subject`, `kind`,
+   * `opensAt`, `closesAt`. Result: `studentId`, `title`, `score`, `total`.
+   */
+  QUIZ_PUBLISHED: 'quiz.published',
+  QUIZ_RESULT: 'quiz.result',
+  /**
+   * School diary. Posted: `entryId`, `studentIds`, `title`, `author`,
+   * `category`. Reply: `entryId`, `teacherId`, `studentId`, `title`,
+   * `parent`.
+   */
+  DIARY_POSTED: 'diary.posted',
+  DIARY_REPLY: 'diary.reply',
+  OLYMPIAD_PUBLISHED: 'olympiad.published',
+  OLYMPIAD_CANCELLED: 'olympiad.cancelled',
+  /**
    * Canteen wallet events. Payload: `studentId`, `amount`, `balance`, plus
    * `items` (purchase) or `channel` (top-up). Families are told.
    */

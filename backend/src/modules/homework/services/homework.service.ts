@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -8,21 +9,31 @@ import { RequestContext } from '~/shared/request-context/request-context.service
 import type { SubjectAssignmentRef } from '~/modules/teaching/services/teaching.service';
 import { AcademicYearService } from '~/modules/academic-years/academic-year.service';
 import { ClassSubjectService } from '~/modules/class-curriculum/services/class-subject.service';
+import { DOMAIN_EVENTS } from '~/modules/domain-events/domain-events';
+import { DomainEventService } from '~/modules/domain-events/domain-event.service';
 import { EnrollmentService } from '~/modules/enrollments/services/enrollment.service';
 import { FileService, type IncomingFile } from '~/modules/files/file.service';
 import { SectionService } from '~/modules/sections/section.service';
 import { SettingsService } from '~/modules/settings/services/settings.service';
-import { CreateHomeworkDto } from './dto/homework.dto';
-import { Homework } from './entities/homework.entity';
+import {
+  CreateHomeworkDto,
+  HandInDto,
+  ReviewSubmissionDto,
+} from '../dto/homework.dto';
+import { Homework } from '../entities/homework.entity';
+import {
+  HomeworkSubmission,
+  SubmissionSource,
+} from '../entities/homework-submission.entity';
 import {
   HomeworkRepository,
   HomeworkSubmissionRepository,
-} from './homework.repository';
+} from '../repositories/homework.repository';
 
 /** Which homework the caller may see or set (null = every one). */
 export type HomeworkScope = SubjectAssignmentRef[] | null;
 
-const allows = (
+export const allows = (
   scope: HomeworkScope,
   h: Pick<Homework, 'sectionId' | 'classSubjectId'>,
 ) =>
@@ -47,6 +58,7 @@ export class HomeworkService {
     private readonly files: FileService,
     private readonly settings: SettingsService,
     private readonly academicYears: AcademicYearService,
+    private readonly events: DomainEventService,
     private readonly context: RequestContext,
   ) {}
 
@@ -118,22 +130,49 @@ export class HomeworkService {
   async detail(id: string, scope: HomeworkScope) {
     const h = await this.find(id, scope);
     const students = await this.enrollments.findActiveInSection(h.sectionId);
-    const handed = new Set((h.submissions ?? []).map((s) => s.enrollmentId));
+    const byEnrollment = new Map(
+      (h.submissions ?? []).map((s) => [s.enrollmentId, s]),
+    );
     return {
       ...this.view(h, students.length),
       attachmentLinks: await this.attachmentLinks(h),
-      roster: students.map((e) => ({
-        enrollmentId: e.id,
-        rollNo: e.rollNo,
-        name: e.student?.fullName ?? '',
-        submitted: handed.has(e.id),
-      })),
+      roster: await Promise.all(
+        students.map(async (e) => {
+          const sub = byEnrollment.get(e.id);
+          return {
+            enrollmentId: e.id,
+            rollNo: e.rollNo,
+            name: e.student?.fullName ?? '',
+            submitted: !!sub,
+            submission: sub ? await this.submissionView(sub) : null,
+          };
+        }),
+      ),
     };
   }
 
-  private async attachmentLinks(h: Homework) {
+  /** What a hand-in looks like to the teacher and the family. */
+  private async submissionView(sub: HomeworkSubmission) {
+    return {
+      source: sub.source,
+      handedInAt: sub.markedAt,
+      late: sub.late,
+      note: sub.note,
+      files: await this.links(sub.fileIds),
+      feedback: sub.feedback,
+      grade: sub.grade,
+      checkedAt: sub.checkedAt,
+    };
+  }
+
+  private attachmentLinks(h: Homework) {
+    return this.links(h.attachmentFileIds);
+  }
+
+  /** Signed download links (call only after checking access). */
+  async links(fileIds: string[]) {
     const links: { fileId: string; name: string; url: string }[] = [];
-    for (const fileId of h.attachmentFileIds) {
+    for (const fileId of fileIds) {
       const file = await this.files.findById(fileId).catch(() => null);
       if (!file) continue;
       links.push({
@@ -175,6 +214,15 @@ export class HomeworkService {
       attachmentFileIds: dto.attachmentFileIds ?? [],
       createdBy: this.context.current().userId ?? null,
     });
+    await this.events.record(DOMAIN_EVENTS.HOMEWORK_SET, {
+      homeworkId: saved.id,
+      studentIds: (
+        await this.enrollments.findActiveInSection(dto.sectionId)
+      ).map((e) => e.studentId),
+      title: saved.title,
+      subject: subject.subject?.name ?? '',
+      dueDate: saved.dueDate,
+    });
     return this.detail(saved.id, null);
   }
 
@@ -203,7 +251,114 @@ export class HomeworkService {
   }
 
   async uploadAttachment(file: IncomingFile): Promise<{ fileId: string }> {
-    return { fileId: (await this.files.upload(file, 'attachment')).id };
+    return { fileId: (await this.files.upload(file, 'learning')).id };
+  }
+
+  /** The teacher's comments (and grade) on a student's hand-in. */
+  async review(
+    id: string,
+    enrollmentId: string,
+    dto: ReviewSubmissionDto,
+    scope: HomeworkScope,
+  ) {
+    const h = await this.find(id, scope);
+    const sub = await this.submissions.forStudent(id, enrollmentId);
+    if (!sub) {
+      throw new NotFoundException({
+        message: 'This student has not handed it in',
+        code: 'HOMEWORK_NOT_HANDED_IN',
+      });
+    }
+    await this.submissions.patch(sub.id, {
+      feedback: dto.feedback?.trim() || null,
+      grade: dto.grade?.trim() || null,
+      checkedBy: this.context.current().userId ?? null,
+      checkedAt: new Date(),
+    });
+    const enrollment = (await this.enrollments.findByIds([enrollmentId]))[0];
+    if (enrollment) {
+      await this.events.record(DOMAIN_EVENTS.HOMEWORK_CHECKED, {
+        homeworkId: id,
+        studentId: enrollment.studentId,
+        title: h.title,
+        grade: dto.grade?.trim() || '',
+      });
+    }
+    return this.detail(id, scope);
+  }
+
+  /** A file of a student's work (portal; checked when handed in). */
+  async uploadWork(file: IncomingFile): Promise<{ fileId: string }> {
+    return { fileId: (await this.files.upload(file, 'homework_work')).id };
+  }
+
+  /**
+   * The student hands the homework in online (from the portal). Allowed
+   * after the due date too (marked late), and again until the teacher has
+   * checked it. Only files this user uploaded for homework can be used.
+   */
+  async handIn(
+    enrollmentId: string,
+    sectionId: string,
+    homeworkId: string,
+    dto: HandInDto,
+  ) {
+    const h = await this.homework.findFull(homeworkId);
+    if (!h || h.sectionId !== sectionId) {
+      throw new NotFoundException(`Homework "${homeworkId}" not found`);
+    }
+    const fileIds = [...new Set(dto.fileIds ?? [])];
+    const note = dto.note?.trim() || null;
+    if (!fileIds.length && !note) {
+      throw new BadRequestException({
+        message: 'Add a file or a note',
+        code: 'HOMEWORK_EMPTY_HAND_IN',
+      });
+    }
+    const userId = this.context.current().userId ?? null;
+    for (const id of fileIds) {
+      const file = await this.files.findById(id);
+      if (file.purpose !== 'homework_work' || file.uploadedBy !== userId) {
+        throw new BadRequestException({
+          message: 'Upload the file again',
+          code: 'HOMEWORK_FILE_NOT_YOURS',
+        });
+      }
+    }
+    const existing = await this.submissions.forStudent(
+      homeworkId,
+      enrollmentId,
+    );
+    if (existing?.checkedAt) {
+      throw new ConflictException({
+        message: 'The teacher has already checked this',
+        code: 'HOMEWORK_ALREADY_CHECKED',
+      });
+    }
+    const late = (await this.settings.today()) > h.dueDate;
+    const patch = {
+      source: SubmissionSource.ONLINE,
+      fileIds,
+      note,
+      late,
+      markedBy: userId,
+      markedAt: new Date(),
+    };
+    if (existing) await this.submissions.patch(existing.id, patch);
+    else {
+      await this.submissions.saveNew({
+        homeworkId,
+        enrollmentId,
+        feedback: null,
+        grade: null,
+        checkedBy: null,
+        checkedAt: null,
+        ...patch,
+      });
+    }
+    return (await this.forEnrollment(enrollmentId, sectionId)).find(
+      (x) => x.id === homeworkId,
+    )!;
   }
 
   /** A student's homework: the last two weeks and everything still due. */
@@ -211,13 +366,17 @@ export class HomeworkService {
     const since = addDays(await this.settings.today(), -14);
     const rows = await this.homework.findDueSince(since, [sectionId]);
     return Promise.all(
-      rows.map(async (h) => ({
-        ...this.view(h),
-        handedIn: (h.submissions ?? []).some(
+      rows.map(async (h) => {
+        const mine = (h.submissions ?? []).find(
           (s) => s.enrollmentId === enrollmentId,
-        ),
-        attachmentLinks: await this.attachmentLinks(h),
-      })),
+        );
+        return {
+          ...this.view(h),
+          handedIn: !!mine,
+          submission: mine ? await this.submissionView(mine) : null,
+          attachmentLinks: await this.attachmentLinks(h),
+        };
+      }),
     );
   }
 }
