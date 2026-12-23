@@ -1,0 +1,85 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { colors } from '@/constants/theme';
+import { ChildSelectionProvider } from '@/features/portal/child-context';
+import { I18nProvider, useI18n } from '@/i18n';
+import { AuthProvider, useAuth } from '@/lib/auth';
+
+SplashScreen.preventAutoHideAsync();
+
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },
+});
+
+export default function RootLayout() {
+  return (
+    <SafeAreaProvider>
+      <QueryClientProvider client={queryClient}>
+        <I18nProvider>
+          <AuthProvider>
+            <ChildSelectionProvider>
+              <StatusBar style="dark" />
+              <RootStack />
+            </ChildSelectionProvider>
+          </AuthProvider>
+        </I18nProvider>
+      </QueryClientProvider>
+    </SafeAreaProvider>
+  );
+}
+
+/** Which screens exist depends on who is signed in (see app/index.tsx). */
+function RootStack() {
+  const { t } = useI18n();
+  const { ready, session, kind } = useAuth();
+
+  useEffect(() => {
+    if (ready) void SplashScreen.hideAsync();
+  }, [ready]);
+
+  if (!ready) return null;
+
+  const signedIn = session !== null;
+  const mustChange = session?.mustChangePassword === true;
+  const open = signedIn && !mustChange;
+
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        headerTintColor: colors.primary,
+        headerTitleStyle: { color: colors.text },
+        contentStyle: { backgroundColor: colors.background },
+      }}>
+      <Stack.Screen name="index" />
+      <Stack.Protected guard={!signedIn}>
+        <Stack.Screen name="school" />
+        <Stack.Screen name="sign-in" />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn && mustChange}>
+        <Stack.Screen name="change-password" />
+      </Stack.Protected>
+      <Stack.Protected guard={open && kind === 'parent'}>
+        <Stack.Screen name="(parent)" />
+        <Stack.Screen
+          name="attendance"
+          options={{ headerShown: true, title: t.attendance.title, headerBackTitle: t.tabs.home }}
+        />
+      </Stack.Protected>
+      <Stack.Protected guard={open && kind === 'staff'}>
+        <Stack.Screen name="staff" />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn}>
+        <Stack.Screen
+          name="settings"
+          options={{ headerShown: true, presentation: 'modal', title: t.settings.title }}
+        />
+      </Stack.Protected>
+    </Stack>
+  );
+}
